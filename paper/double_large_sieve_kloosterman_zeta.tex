@@ -1,0 +1,921 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!70!black,citecolor=green!50!black,urlcolor=blue!70!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\rad}{\mathrm{rad}}
+\newcommand{\mL}{\mathcal{L}}
+\newcommand{\mE}{\mathcal{E}}
+\newcommand{\msS}{\mathscr{S}}
+\newcommand{\msD}{\mathscr{D}}
+\newcommand{\msE}{\mathscr{E}}
+\newcommand{\msF}{\mathscr{F}}
+\newcommand{\Mod}[1]{\ (\mathrm{mod}\ #1)}
+
+\title[Double Spectral Large Sieve for Trilinear Kloosterman Fractions]{A Double Spectral Large Sieve for Trilinear Kloosterman Fractions, Unbalanced Convolutions, and the Twisted Second Moment of $\zeta(\tfrac{1}{2}+it)$ up to $T^{164/303}$}
+
+\author{Leonardo Arzeno}
+\thanks{ORCID: \texttt{0009-0006-0536-4673}. Independent Python verification (\texttt{scripts/verify\_double\_ls\_kloosterman.py}) and Lean~4 algebraic/linear-programming certification (\texttt{lean/DoubleLargeSieveKloosterman.lean}) accompany this manuscript.}
+\date{December 22, 2026}
+
+\subjclass[2020]{Primary 11L05; Secondary 11F72, 11M06, 11N37}
+\keywords{Kloosterman fractions, Kuznetsov trace formula, spectral large sieve, Maass forms, exceptional eigenvalues, Riemann zeta function, twisted second moment, arithmetic progressions}
+
+\begin{document}
+
+\begin{abstract}
+Let $\alpha = (\alpha_m)_{m\sim M}$, $\beta = (\beta_n)_{n\sim N}$, and $\nu = (\nu_a)_{a\sim A}$ be complex sequences supported on dyadic intervals, and let $\vartheta \in \Z\setminus\{0\}$. We study the trilinear form with Kloosterman fractions
+\[
+  \mathcal{K}(\alpha,\beta,\nu;\vartheta)
+  \;:=\;
+  \mathop{\sum_{m\sim M}\sum_{n\sim N}}_{(m,n)=1}
+  \sum_{a\sim A}
+  \alpha_m\,\beta_n\,\nu_a\,e\!\left(\vartheta a\frac{\overline{m}}{n}\right).
+\]
+In recent work (\texttt{arXiv:2611.34917}), Pascadi obtained power savings of $N^{1/12-o(1)} A^{1/3}$ in the balanced regime $M \asymp N$ for $A \ll N^{1/14}$ (and $N^{25/286-o(1)} A^{79/286}$ for $N^{1/14} \ll A \ll N^{1/10}$), improving the unconditional twisted second moment of $\zeta(\tfrac{1}{2}+it)$ to Dirichlet polynomials of length $Y = T^\sigma$ with $\sigma < 207/389 \approx 0.53213$. In Footnote~4 of~\cite{Pas26}, Pascadi noted that one could in principle keep the quadruple $(a_1, a_1', a_2, a_2') \sim A$ inside the second Cauchy--Schwarz step and use a second spectral large sieve in place of the density theorem to push the $A$-aspect saving up to $A^{1/2}$, while leaving the technicalities open.
+
+We execute this program completely by combining (i) an exact dyadic injectivity and three-stratum collision analysis for the quadruple linear form $\tilde\Delta_1(a_1,a_2,a_1',a_2')$ when $A \le L$, (ii) an unweighted Cauchy--Schwarz factorization ($w_{\tilde\omega} \equiv 1$ on the $a$-free outer parameter set $\Omega^*$) pairing Deshouillers--Iwaniec's exceptional-spectrum large sieve ($X_1 = \max(1, RS/(16 M_1))$) with Pascadi's level-averaged exceptional large sieve (enlarging the level-averaging range $X_{2,0}$ by $G_0 G_2$ relative to~\cite{Pas26}), and (iii) exact linear-programming dominance over all non-generic divisor blocks $(G_0, G_1, G_2, D, D_0)$. Our main results are:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item \textbf{Extended-$A$ pure-$\ell^2$ bound (Theorem~\ref{thm:main-trilinear}):} For $M \asymp N$, $\vartheta = 1$, Kim--Sarnak's bound $\theta = 7/64$, and $1 \le A \le N^{25/164}$,
+\[
+  \bigl|\mathcal{K}(\alpha,\beta,\nu;1)\bigr|
+  \;\ll\;
+  N^{1 - \frac{25}{328} + o(1)}\,A^{1/4}\,\|\alpha\|_2\,\|\beta\|_2\,\|\nu\|_4,
+\]
+saving $N^{25/328 - o(1)} A^{1/2}$ ($25/328 \approx 0.07622$) for flat weights $\nu_a$ (and $N^{1/12 - o(1)} A^{1/2}$ up to $A \le N^{1/6}$ under Selberg's eigenvalue conjecture $\theta = 0$). A companion bound (Theorem~\ref{thm:main-bounded-beta}) handles arbitrary unbalanced $M \ge N$ and pure $\ell^2$-norms in both $\alpha$ and $\nu$ when $\|\beta\|_\infty$ is available, and a Selberg-free bound (Theorem~\ref{thm:small-A-weil}) achieves $N^{1/12 - o(1)} A^{1/2}$ for $1 \le A \ll N^{1/24}$ without Kim--Sarnak.
+\item \textbf{Twisted second moment of $\zeta(\tfrac{1}{2}+it)$ (Theorem~\ref{thm:twisted-zeta}):} An asymptotic formula with power saving holds for $\int_{\R} \zeta(\tfrac{1}{2}+\alpha+it)\zeta(\tfrac{1}{2}+\beta-it)|P_Y(\tfrac{1}{2}+it)|^2 w(t/T)\,dt$ ($\alpha,\beta \ll 1/\log T$, $|c_n| \ll n^{o(1)}$) uniformly for $Y = T^\sigma$ with
+\[
+  \sigma \;<\; \frac{164}{303} \;\approx\; 0.541254
+\]
+unconditionally (surpassing both Pascadi's unconditional $207/389 \approx 0.532134$ and his Selberg-conditional $8/15 \approx 0.533333$; under Selberg's conjecture we reach $\sigma < 6/11 \approx 0.545455$).
+\item \textbf{Unbalanced convolutions in arithmetic progressions (Theorem~\ref{thm:convolutions}):} For $MN \asymp x$ and $(\beta_n)$ satisfying the Siegel--Walfisz condition, $\alpha \star \beta$ is equidistributed in progressions $n \equiv a \pmod{q}$ up to $Q \le x^{164/303 - \eps} N^{-467/303}$ for fixed $a$ (and $|a| \le N$), improving Pascadi's $x^{207/389-\eps} N^{-468/389}$ whenever $N < x^{1075/39859} \approx x^{0.02697}$ and raising the $N = x^{o(1)}$ level of distribution from $207/389$ to $164/303$.
+\end{enumerate}
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+\subsection{Background and Pascadi's Footnote~4}
+For dyadic parameters $M, N, A \ge \tfrac{1}{2}$, a nonzero integer $\vartheta$, and complex sequences $\alpha = (\alpha_m)_{m\sim M}$, $\beta = (\beta_n)_{n\sim N}$, $\nu = (\nu_a)_{a\sim A}$ (where $x \sim X$ denotes $X < x \le 2X$, following~\cite{Pas26}), consider the trilinear form with Kloosterman fractions
+\begin{equation}\label{eq:def-K}
+  \mathcal{K}(\alpha,\beta,\nu;\vartheta)
+  \;:=\;
+  \mathop{\sum_{m\sim M}\sum_{n\sim N}}_{(m,n)=1}
+  \sum_{a\sim A}
+  \alpha_m\,\beta_n\,\nu_a\,e\!\left(\vartheta a\frac{\overline{m}}{n}\right),
+\end{equation}
+where $e(t) := e^{2\pi i t}$ and $m\overline{m} \equiv 1 \pmod{n}$. By Cauchy--Schwarz, the trivial bound is
+\[
+  \bigl|\mathcal{K}(\alpha,\beta,\nu;\vartheta)\bigr|
+  \;\le\;
+  \sqrt{M N A}\,\|\alpha\|_2\,\|\beta\|_2\,\|\nu\|_2.
+\]
+In the critical balanced regime $M \asymp N$ with fixed $a$ ($A = 1$), Duke, Friedlander, and Iwaniec~\cite{DFI97} broke the trivial bound by $N^{1/48-o(1)}$; Bettin and Chandee~\cite{BC18} improved this to $N^{1/20-o(1)} A^{3/20}$ for general $A$ via trilinear dispersion and the Weil bound; and Dong, Robles, and Zeindler~\cite{DRZ26} obtained $N^{1/16-o(1)} A^{1/8}$ via spectral methods.
+
+Recently, Pascadi~\cite{Pas26} introduced a new exceptional-spectrum large sieve with averaging over levels for level-dependent phases (\cite[Theorem~4.1]{Pas26}), establishing in~\cite[Theorem~1.2]{Pas26} a saving of $N^{1/12-o(1)} A^{1/3}$ for $A \ll N^{1/14}$ (and in~\cite[Corollary~4.10]{Pas26} a saving of $N^{25/286-o(1)} A^{79/286}$ for $N^{1/14} \ll A \ll N^{1/10}$). As applications, Pascadi upgraded the asymptotic twisted second moment of $\zeta(\tfrac{1}{2}+it)$ to Dirichlet polynomials of length $Y = T^\sigma$ with $\sigma < 207/389 \approx 0.53213$ (\cite[Corollary~1.3 and Theorem~5.1]{Pas26}, surpassing $1/2$ of~\cite{BCHB85}, $17/33 \approx 0.51515$ of~\cite{BCR17}, and $14/27 \approx 0.51852$ of~\cite{DRZ26}), and improved the distribution level of unbalanced convolutions in arithmetic progressions to $Q \le x^{207/389-\eps} N^{-468/389}$ uniformly for $|a| \le x^{175/389}$ (\cite[Corollary~1.4 and Theorem~5.2]{Pas26}, surpassing Fouvry--Radziwi\l\l's $x^{17/33-\eps} N^{-12/11}$~\cite{FR22}).
+
+In~\cite[\S 1.3, Footnote~4]{Pas26}, Pascadi observed:
+\begin{quote}\small
+\emph{``One could, in principle, try to keep $a_1, a_1', a_2, a_2'$ inside the Cauchy--Schwarz step and use a second large sieve inequality instead of the density theorem, to pursue better savings in the $A$-aspect (up to $A^{1/2}$). However, the technical complications that arise seem extremely tedious, so we have decided not to pursue this improvement.''}
+\end{quote}
+The core technical difficulty is subtle and arises specifically on non-generic GCD blocks where $g = (n_1, n_2) = g_0 g_1 > 1$: pulling the residue $z \pmod{d_0|\delta\delta'|g}$ outside the absolute value while keeping $(a_1, a_1', a_2, a_2') \sim A$ inside inflates the number of lifts of $z$ from $g_1$ (\cite[Lemma~3.6]{Pas26}) to $g = g_0 g_1$, so recovering the congruence $z\Delta_1 \equiv \Delta_2 \pmod{g_0}$ in $\ell^2$ loses a factor of $G_0^{1/2}$.
+
+In this paper we show that this obstruction is completely overcome by an \emph{unweighted} Cauchy--Schwarz step ($w_{\tilde\omega} \equiv 1$ on the outer tuple set $\Omega^*$) combined with three clean observations:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \textbf{Empty $c$-sum cutoff on the $\Delta$-side:} Choosing $X_1 := \max\!\bigl(1, \frac{RS}{16 M_1}\bigr)$ in Deshouillers--Iwaniec's exceptional large sieve (\cite[Theorem~5]{DI82}, or directly \cite[Lemma~2.13]{Pas26}) makes the $c$-sum vanish identically and cancels $M_1$ (hence $A$) from the exceptional-spectrum factor $R S^2 C^2/(M_1 H X_1 X_{2,0}) \le 16 S C^2/(H X_{2,0})$.
+\item \textbf{Dyadic injectivity and three-stratum decomposition:} Whenever $A \le L$, the quadruple linear form $\tilde\Delta_1(a_1,a_2,a_1',a_2')$ is strictly injective on $(A, 2A]^4$ whenever the four primes $\ell_1, \ell_2, \ell_1', \ell_2' \in (L, 2L]$ are distinct (Stratum~I), while the coincidence strata (Strata~II and~III) are strictly dominated when treated as separate blocks (without even needing $G_2$-saving outside Stratum~I).
+\item \textbf{Enlarged level-averaging range $X_{2,0}$ on the $a$-free set $\Omega^*$:} Keeping $(a_1, a_1', a_2, a_2')$ inside the inner spectral sequence $\widetilde{\mathcal{A}}_{\tilde\omega}(\Delta)$ removes the $a$-quadruples and the $g_2 \mid \tilde\Delta_1$ constraint from the outer set $\Omega^*$. In the level-multiplicity bound $W_*$ (following Pascadi's congruence method in~\cite[Proposition~4.6]{Pas26}), noting that $P g_0$ divides both $q = P d_0|\delta\delta'|g_0^2 g_1$ and $t = P g_0 z\overline{s} \pmod{q}$ forces $P g_0 \mid xy - 1 \neq 0$, which compensates for the extra factor $G_0$ of $z$-lifts in $\Omega^*$ and maintains the same multiplicity bound $W_* \ll (MN)^{o(1)} G_0 G_1^2 = G G_1$ as in~\cite[Proposition~4.6]{Pas26}. Because $|\Omega_{\mathrm{I}}^*| \ll (MN)^{o(1)} G_0^2 G_1^2 D^2 L^4 / D_0$ omits the $a$-variables, the admissible level-averaging parameter $X_{2,0} := G_0 D^2 L^4 / D_0$ is larger by a factor of $G_0 G_2$ than Pascadi's $X_0 = L^4 D^2 / (D_0 G_2)$ (with monotonicity in $|\Omega^*|$ avoiding any need for a lower bound on $|\Omega^*|$). Consequently, $X_{2,0}$ is independent of $G_1$ and $G_2$, and linear programming over all admissible $(G_0, G_1, G_2, D, D_0)$ confirms that the generic block $G_0 = G_1 = G_2 = D_0 = 1$ dominates both the regular and exceptional contributions.
+\end{enumerate}
+
+\subsection{Main results}
+Throughout, $\theta \in [\theta_{\max}, 7/64]$ denotes any admissible upper bound for the exceptional spectral parameters $\theta_f = \sqrt{\max(0, \tfrac{1}{4}-\lambda_f)}$ of Maass cusp forms on $\Gamma_0(q)\backslash\mathbb{H}$; unconditionally $\theta = 7/64$ is admissible by Kim and Sarnak~\cite[Appendix~2]{KS03}, and $\theta = 0$ corresponds to Selberg's eigenvalue conjecture.
+
+\begin{theorem}[Balanced trilinear Kloosterman fractions, pure $\ell^2$ in $\alpha, \beta$]\label{thm:main-trilinear}
+Let $N, A \ge 1$ and $\vartheta \in \Z\setminus\{0\}$ with $|\vartheta| A \le N^2$, and let $(\alpha_m)_{m\sim N}$, $(\beta_n)_{n\sim N}$, $(\nu_a)_{a\sim A}$ be complex sequences. For every $L \ge 2$ satisfying $A \le L \le N$ and every $\theta \in [\theta_{\max}, 7/64]$, one has
+\begin{equation}\label{eq:thm-main-L}
+\begin{split}
+  \bigl|\mathcal{K}(\alpha,\beta,\nu;\vartheta)\bigr|
+  &\;\ll\;
+  (N|\vartheta|)^{o(1)}\,N A^{3/4}\,\|\alpha\|_2\,\|\beta\|_2\,\|\nu\|_4 \\
+  &\quad\times
+  \left[
+    \frac{1}{\sqrt{A L}}
+    + \frac{1}{(N L)^{1/4}}
+    + \frac{\sqrt{|\vartheta| A}}{N}
+    + \frac{1}{L^{3/4} A^{1/4}}
+    + \frac{1}{(N A)^{1/4}}
+    + \frac{L^{1-2\theta}}{N^{\frac{1}{4}-\frac{\theta}{2}}\sqrt{A}}\left(1 + \frac{|\vartheta|A}{L}\right)^{\!1/8}
+  \right].
+\end{split}
+\end{equation}
+In particular, when $\vartheta = 1$ and $1 \le A \le N^{\frac{1-2\theta}{6-8\theta}}$, choosing $L = N^{\frac{1-2\theta}{6-8\theta}}$ yields
+\begin{equation}\label{eq:thm-main-opt}
+  \bigl|\mathcal{K}(\alpha,\beta,\nu;1)\bigr|
+  \;\ll\;
+  N^{1 - \frac{1-2\theta}{12-16\theta} + o(1)}\,A^{1/4}\,\|\alpha\|_2\,\|\beta\|_2\,\|\nu\|_4.
+\end{equation}
+Taking $\theta = 7/64$, uniformly for $1 \le A \le N^{25/164}$ ($25/164 \approx 0.15244$) we have unconditionally
+\begin{equation}\label{eq:thm-main-KS}
+  \bigl|\mathcal{K}(\alpha,\beta,\nu;1)\bigr|
+  \;\ll\;
+  N^{1 - \frac{25}{328} + o(1)}\,A^{1/4}\,\|\alpha\|_2\,\|\beta\|_2\,\|\nu\|_4
+  \;\le\;
+  N^{1 - \frac{25}{328} + o(1)}\,A^{1/2}\,\|\alpha\|_2\,\|\beta\|_2\,\|\nu\|_\infty,
+\end{equation}
+saving $N^{25/328 - o(1)} A^{1/2}$ ($25/328 \approx 0.07622$) over the trivial bound for flat weights $\nu_a$ (and $N^{1/12-o(1)} A^{1/2}$ for $1 \le A \le N^{1/6}$ under Selberg's conjecture $\theta = 0$).
+\end{theorem}
+
+When one of the two long weights is pointwise bounded (say $\|\beta\|_\infty$ for $M \ge N$), the $G_2$-saving step is not needed at all, so the $\ell^4$-norm $\|\nu\|_4$ simplifies to the pure $\ell^2$-norm $\|\nu\|_2$ and the bound extends cleanly to unbalanced lengths $M \ge N$:
+
+\begin{theorem}[Unbalanced trilinear Kloosterman fractions with bounded $\beta$ and pure $\ell^2$ in $\alpha, \nu$]\label{thm:main-bounded-beta}
+Let $M \ge N \ge 1$, $A \ge 1$, and $\vartheta \in \Z\setminus\{0\}$ with $|\vartheta| A \le M N$, and let $(\alpha_m)_{m\sim M}$, $(\beta_n)_{n\sim N}$, $(\nu_a)_{a\sim A}$ be complex sequences. For every $L \ge 2$ with $A \le L \le N$ and every $\theta \in [\theta_{\max}, 7/64]$, one has
+\begin{equation}\label{eq:thm-unbal-beta}
+\begin{split}
+  \bigl|\mathcal{K}(\alpha,\beta,\nu;\vartheta)\bigr|
+  &\;\ll\;
+  (M N|\vartheta|)^{o(1)}\,\sqrt{M}\,N\,\sqrt{A}\,\|\alpha\|_2\,\|\beta\|_\infty\,\|\nu\|_2 \\
+  &\quad\times
+  \left[
+    \sqrt{\frac{M}{N A L}}
+    + \frac{\sqrt{M A}}{N\sqrt{L}}
+    + \frac{1}{(N L)^{1/4}}
+    + \sqrt{\frac{|\vartheta| A}{M N}}
+    + \frac{1}{(N A L)^{1/4}}
+    + \frac{N^{\frac{1}{4}-\frac{\theta}{2}} L^{1-2\theta}}{M^{\frac{1}{2}-\theta}\sqrt{A}}\left(1 + \frac{|\vartheta|A}{L}\right)^{\!1/8}
+  \right].
+\end{split}
+\end{equation}
+In particular, at $M \asymp N$, $\vartheta = 1$, and $1 \le A \le N^{25/164}$, choosing $L = N^{25/164}$ yields unconditionally
+\[
+  \bigl|\mathcal{K}(\alpha,\beta,\nu;1)\bigr|
+  \;\ll\;
+  N^{\frac{3}{2} - \frac{25}{328} + o(1)}\,\|\alpha\|_2\,\|\beta\|_\infty\,\|\nu\|_2.
+\]
+\end{theorem}
+
+For very small $A$, replacing the empty-$c$-sum cutoff $X_1 = RS/(8M_1)$ by a level-averaged Weil bound in \cite[Lemma~2.13]{Pas26} recovers the full Selberg-grade saving $N^{1/12} A^{1/2}$ unconditionally without Kim--Sarnak:
+
+\begin{theorem}[Small-$A$ Selberg-free bound]\label{thm:small-A-weil}
+Let $N \ge 1$ and $1 \le A \ll N^{1/24}$, and let $(\alpha_m)_{m\sim N}$, $(\beta_n)_{n\sim N}$, $(\nu_a)_{a\sim A}$ be complex sequences. Using only the elementary spectral bound $\theta_{\max} \le \tfrac{1}{4}$ (no Kim--Sarnak input), one has
+\begin{equation}\label{eq:thm-small-A}
+  \bigl|\mathcal{K}(\alpha,\beta,\nu;1)\bigr|
+  \;\ll\;
+  N^{\frac{3}{2} - \frac{1}{12} + o(1)}\,\|\alpha\|_2\,\|\beta\|_\infty\,\|\nu\|_2,
+\end{equation}
+saving $N^{1/12-o(1)} A^{1/2}$ over the trivial bound $N^{3/2}\sqrt{A}\,\|\alpha\|_2\|\beta\|_\infty\|\nu\|_2$ for flat weights.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Comparison of unconditional savings in $\mathcal{K}(\alpha,\beta,\nu;1)$ for balanced $M \asymp N$ and flat weights $|\nu_a| \ll 1$ ($\|\nu\|_2 \asymp \sqrt{A}$, $\|\nu\|_4 \asymp A^{1/4}$).}\label{tab:comparison}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Reference & Method on $(a_1,a_1',a_2,a_2')$ & Range of $A$ & Saving over trivial \\
+\midrule
+Bettin--Chandee~\cite{BC18} & Weil bound & $1 \le A \le N^{1/2}$ & $N^{1/20}\,A^{3/20}$ \\
+Dong--Robles--Zeindler~\cite{DRZ26} & $1\times$ spectral LS & $1 \le A \le N^{1/10}$ & $N^{1/16}\,A^{1/8}$ \\
+Pascadi~\cite[Thm.~1.2]{Pas26} & $1\times$ LS + density ($\theta$-free) & $1 \le A \ll N^{1/14}$ & $N^{1/12}\,A^{1/3}$ \\
+Pascadi~\cite[Cor.~4.10]{Pas26} & $1\times$ LS + density ($\theta=\tfrac{7}{64}$) & $N^{1/14} \ll A \ll N^{1/10}$ & $N^{25/286}\,A^{79/286}$ \\
+\midrule
+\textbf{Theorem~\ref{thm:small-A-weil}} & $2\times$ LS + Weil ($\theta \le \tfrac{1}{4}$) & $1 \le A \ll N^{1/24}$ & $\mathbf{N^{1/12}\,A^{1/2}}$ \\
+\textbf{Theorem~\ref{thm:main-trilinear}} & $2\times$ LS, pure $\ell^2$ ($\theta=\tfrac{7}{64}$) & $1 \le A \le N^{25/164}$ & $\mathbf{N^{25/328}\,A^{1/2}}$ \\
+\textbf{Theorem~\ref{thm:main-bounded-beta}} & $2\times$ LS, bounded $\beta$ ($\theta=\tfrac{7}{64}$) & $1 \le A \le N^{25/164}$ & $\mathbf{N^{25/328}\,A^{1/2}}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Applications}
+Let $T \ge 3$, let $w \in C_c^\infty((1, 2))$ be smooth with $w^{(j)} \ll_j (\log T)^j$, let $P_Y(s) := \sum_{n \le Y} c_n n^{-s}$ with $|c_n| \ll n^{o(1)}$, and for $\alpha, \beta \ll 1/\log T$ put
+\[
+  I(\alpha,\beta) \;:=\; \int_{\R} \zeta(\tfrac{1}{2}+\alpha+it)\,\zeta(\tfrac{1}{2}+\beta-it)\,\bigl|P_Y(\tfrac{1}{2}+it)\bigr|^2\,w\!\left(\frac{t}{T}\right) dt.
+\]
+
+\begin{theorem}[Twisted second moment of $\zeta(\tfrac{1}{2}+it)$]\label{thm:twisted-zeta}
+Let $\theta \in [\theta_{\max}, 7/64]$. Uniformly for $1 \le Y \le T^{\frac{6-8\theta}{11-14\theta}}$ and $\alpha, \beta \ll 1/\log T$,
+\begin{equation}\label{eq:thm-zeta}
+\begin{split}
+  I(\alpha,\beta)
+  \;=\; \sum_{m, n \le Y} \frac{c_m \overline{c_n}}{[m, n]} \frac{(m, n)^{\alpha+\beta}}{m^\beta n^\alpha}
+  \int_{\R} &\left(\zeta(1+\alpha+\beta) + \zeta(1-\alpha-\beta)\left(\frac{2\pi m n}{t(m,n)^2}\right)^{\!\alpha+\beta}\right) w\!\left(\frac{t}{T}\right) dt \\
+  &+\; O\!\left(T^{o(1)}\left(T^{1/2} Y^{1/2} + T^{1/2} Y^{\frac{11-14\theta}{12-16\theta}}\right)\right),
+\end{split}
+\end{equation}
+where at $\alpha + \beta = 0$ the expression in parentheses is interpreted by continuity as $\log\!\frac{t(m,n)^2}{2\pi mn} + 2\gamma$. In particular, taking $\theta = 7/64$, uniformly for $1 \le Y \le T^{164/303}$ the error term is $O\bigl(T^{o(1)}(T^{1/2} Y^{1/2} + T^{1/2} Y^{303/328})\bigr)$.
+\end{theorem}
+
+\begin{corollary}\label{cor:twisted-zeta}
+Let $Y = T^\sigma$ with $0 \le \sigma < \frac{164}{303} \approx 0.541254$ fixed (or $0 \le \sigma < \frac{6}{11} \approx 0.545455$ under Selberg's conjecture $\theta = 0$). Then for some $\delta = \delta(\sigma) > 0$,
+\[
+  \int_{\R}\bigl|\zeta(\tfrac{1}{2}+it)\,P_Y(\tfrac{1}{2}+it)\bigr|^2 w\!\left(\frac{t}{T}\right) dt
+  \;=\;
+  \sum_{m, n \le Y} \frac{c_m \overline{c_n}}{[m, n]}
+  \int_{\R}\left(\log\frac{t(m,n)^2}{2\pi m n} + 2\gamma\right) w\!\left(\frac{t}{T}\right) dt
+  \;+\; O_\sigma(T^{1-\delta}).
+\]
+\end{corollary}
+
+\begin{theorem}[Unbalanced convolutions in arithmetic progressions]\label{thm:convolutions}
+Let $k \in \Z_+$, $\eps > 0$, $M, N \ge 2$, $Q \ge 1$, and $MN/2 \le x \le 4MN$. Let $(\alpha_m)_{m\sim M}$ and $(\beta_n)_{n\sim N}$ satisfy $|\alpha_m| \le \tau_k(m)$, $|\beta_n| \le \tau_k(n)$, and suppose $(\beta_n)$ obeys the Siegel--Walfisz condition as in~\cite[\S 5.2]{Pas26}. Let $a \in \Z\setminus\{0\}$ with $|a| \le x/12$. If $\exp((\log x)^\eps) \le N$ and
+\begin{equation}\label{eq:conv-range}
+  Q \;\le\; x^{-\eps}\min\!\left\{
+    \frac{x^{164/303}}{N^{467/303}},\;\;
+    \frac{x^{164/303}}{|a|^{16/303}\,N^{451/303}},\;\;
+    \frac{x^{3/4}}{|a|^{1/4}\,N}
+  \right\},
+\end{equation}
+then for every $B > 0$,
+\begin{equation}\label{eq:conv-bound}
+  \sum_{\substack{q \sim Q \\ (q, a) = 1}}
+  \left|
+    \mathop{\sum\sum}_{\substack{m\sim M,\; n\sim N \\ x < mn \le 2x \\ mn \equiv a \pmod{q}}} \alpha_m \beta_n
+    \;-\;
+    \frac{1}{\varphi(q)}
+    \mathop{\sum\sum}_{\substack{m\sim M,\; n\sim N \\ x < mn \le 2x \\ (mn, q) = 1}} \alpha_m \beta_n
+  \right|
+  \;\ll_{k,\eps,B}\; \frac{x}{(\log x)^B}.
+\end{equation}
+\end{theorem}
+
+\begin{remark}
+For fixed $a \neq 0$ (or any $|a| \le N$), the first branch of~\eqref{eq:conv-range} is $Q \le x^{164/303 - \eps} N^{-467/303}$, which strictly improves Pascadi's $Q \le x^{207/389 - \eps} N^{-468/389}$ (\cite[Corollary~1.4]{Pas26}) whenever $N < x^{1075/39859} \approx x^{0.02697}$, pushing the limiting level of distribution at $N = x^{o(1)}$ from $207/389 \approx 0.53213$ to $164/303 \approx 0.54125$. For larger $N$ ($N \ge x^{1075/39859}$), Pascadi's~\cite[Theorem~5.2]{Pas26} remains stronger; taking the maximum of the two ranges combines both improvements.
+\end{remark}
+
+%==============================================================================
+\section{A Bilinear Spectral Bound for Sums of Kloosterman Sums}\label{sec:spectral}
+
+We adopt the automorphic-forms normalization of~\cite[\S 2.2 and \S 4]{Pas26} (following Deshouillers--Iwaniec~\cite{DI82} and~\cite{Pas26large}). Recall in particular:
+\begin{itemize}[leftmargin=2em]
+\item \textbf{Deshouillers--Iwaniec exceptional large sieve} (\cite[Theorem~5]{DI82}; also immediate from \cite[Lemma~2.13]{Pas26} by choosing $\Phi$ supported in $[1,2]$ so that $\frac{\sqrt{kk'}}{cq}X_1 < 1$ for all $c \ge 1$): for any $q \in \Z_+$, $M_1 \ge \tfrac{1}{2}$, and complex sequence $(\alpha_k)_{k\sim M_1}$, taking $X_1 := \max\!\bigl(1, \frac{q}{8 M_1}\bigr)$ gives
+\begin{equation}\label{eq:DI-Thm5}
+  \sum_{\substack{f \\ \lambda_f < 1/4}}^{\Gamma_0(q)}
+  X_1^{2\theta_f} \left|\sum_{k \sim M_1} \alpha_k\,\rho_{f\infty}(k)\right|^2
+  \;\ll_\eta\;
+  (2 + q M_1)^\eta \left(1 + \frac{M_1}{q}\right)\|\alpha\|_2^2.
+\end{equation}
+\item \textbf{Pascadi's level-averaged exceptional large sieve} (\cite[Theorem~4.1]{Pas26}): for nonnegative weights $(w_{q,t})$ supported on $q \asymp Q$ and $t \in \Z/q\Z$, smooth $\Psi$ supported on $x \asymp 1$ with $\Psi^{(j)} \ll_j Z^j$, and
+\begin{equation}\label{eq:W-def}
+  W(X_2) \;:=\;
+  \max_{\substack{|x|, |y| \le Z X_2^{1+\eps} \\ C_1 H X_2/Q \le j \le C_2 H X_2/Q \\ j \nmid x-1,\; j \nmid x+1}}
+  \sum_{\substack{q \in \Z_+,\; t \pmod{q} \\ (x - j t)(y + j t) \equiv 1 \pmod{j q}}} w_{q,t},
+\end{equation}
+one has
+\begin{equation}\label{eq:Pas-Thm41}
+  \sum_{q, t} w_{q,t} \sum_{\substack{f \\ \lambda_f < 1/4}}^{\Gamma_0(q)}
+  X_2^{2\theta_f}\left|\sum_{h} \Psi\!\left(\frac{h}{H}\right) e\!\left(\frac{t h}{q}\right)\rho_{f\infty}(h)\right|^2
+  \;\ll_\eps\;
+  Z^{O(1)}(Q H X_2)^{3\eps}\,\|w\|_1\left(1 + \frac{H}{Q}\right) H
+\end{equation}
+provided $X_2 W(X_2) \ll (Q H X_2)^{o(1)} \|w\|_1 (1 + H/Q)$.
+\end{itemize}
+
+We now prove the bilinear counterpart of~\cite[Corollary~4.5]{Pas26}, keeping a general inner sequence $\mathcal{A}_\omega(k)$ on the first entry of the Kloosterman sum and using \emph{unweighted} Cauchy--Schwarz over the index set $\Omega$.
+
+\begin{proposition}[Bilinear Kloosterman sums averaged over levels]\label{prop:bilinear-kl}
+Let $R, S, M_1 \ge \tfrac{1}{2}$, $H, C \gg 1$, $X_{2,0} \ge 1$, and $0 < \eps < 1$. Let $\Omega$ be a finite index set; to each $\omega \in \Omega$ associate coprime integers $r_\omega \sim R$, $s_\omega \sim S$ (write $q_\omega := r_\omega s_\omega \asymp RS$), a residue $t_\omega \in \Z/q_\omega\Z$, a complex sequence $(\mathcal{A}_\omega(k))_{k \sim M_1}$, and a smooth function $F_\omega(x, y)$ supported in a fixed compact box in $(0, \infty)^2$ with $\partial_x^i\partial_y^j F_\omega \ll_{i,j} 1$ uniformly in $\omega$. Put
+\[
+  \|\mathcal{A}\|_{2,\Omega}^2 \;:=\; \sum_{\omega \in \Omega} \sum_{k \sim M_1} |\mathcal{A}_\omega(k)|^2,
+  \qquad
+  W_* \;:=\; \max_{1 \le X_2 \le X_{2,0}}
+  \max_{\substack{|x|,|y| \le 2 X_2^{1+\eps} \\ C_1 H X_2/(RS) \le j \le C_2 H X_2/(RS) \\ j \nmid x-1,\; j \nmid x+1}}
+  \#\bigl\{\omega \in \Omega : (x - j t_\omega)(y + j t_\omega) \equiv 1 \pmod{j q_\omega}\bigr\}.
+\]
+Then for either choice of sign and any $\theta \in [\theta_{\max}, 1/4]$,
+\begin{equation}\label{eq:prop-bilinear-A}
+\begin{split}
+  \sum_{\omega \in \Omega}
+  &\left|
+    \sum_{k \sim M_1} \mathcal{A}_\omega(k)
+    \sum_{h \in \Z_+} e\!\left(\frac{t_\omega h}{q_\omega}\right)
+    \sum_{\substack{c \in \Z_+ \\ (c, r_\omega) = 1}} \frac{1}{c}\,
+    F_\omega\!\left(\frac{h}{H}, \frac{c}{C}\right)
+    S\!\left(k\overline{r_\omega},\, \pm h;\, s_\omega c\right)
+  \right| \\
+  &\ll_\eps
+  (2 + R S M_1 H C X_{2,0})^\eps\,
+  S\sqrt{R H}\,\|\mathcal{A}\|_{2,\Omega}\,\bigl(|\Omega| + X_{2,0} W_*\bigr)^{1/2} \\
+  &\qquad\times
+  \left(1 + \frac{M_1}{RS} + \frac{M_1 H}{R S^2 C^2}\right)^{\!1/2}
+  \left(1 + \frac{H}{RS}\right)^{\!1/2}
+  \left(1 + \frac{S C^2}{H X_{2,0}}\right)^{\!\theta}.
+\end{split}
+\end{equation}
+Moreover, if $X_1 \ge 1$ and $E \ge \|\mathcal{A}\|_{2,\Omega}^2$ satisfy
+\begin{equation}\label{eq:prop-bilinear-B-cond}
+  \sum_{\omega \in \Omega} \sum_{\substack{f \\ \lambda_f < 1/4}}^{\Gamma_0(q_\omega)}
+  X_1^{2\theta_f}\left|\sum_{k \sim M_1} \mathcal{A}_\omega(k)\,e\!\left(\frac{\xi_1 k}{M_1}\right)\rho_{f\infty}(k)\right|^2
+  \;\ll_\eta\;
+  (2 + R S M_1 X_1)^\eta \left(1 + \frac{M_1}{RS}\right) E
+\end{equation}
+uniformly for all $\xi_1 \in \R$ and every $\eta > 0$, then~\eqref{eq:prop-bilinear-A} holds with $\|\mathcal{A}\|_{2,\Omega}$ replaced by $E^{1/2}$ and the last factor $(1 + S C^2/(H X_{2,0}))^\theta$ replaced by
+\begin{equation}\label{eq:prop-bilinear-B-fac}
+  \left(1 + \frac{R S^2 C^2}{M_1 H X_1 X_{2,0}}\right)^{\!\theta}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+We may assume $|\Omega| > 0$, otherwise the sum is zero. We separate both $k$ and $h$ from the Kuznetsov argument $u = 4\pi\sqrt{kh}/(s_\omega\sqrt{r_\omega}\,c)$ by two-variable Fourier inversion (standard Deshouillers--Iwaniec separation~\cite[Proof of Theorem~9]{DI82}, extending~\cite[Proof of Corollary~4.5]{Pas26} where $k$ is fixed). Fix smooth bumps $\Psi_1, \Psi_2 \in C_c^\infty((0,\infty))$ supported on $[1/2, 4]$ and on a compact interval $x_2 \asymp 1$ respectively, with $\Psi_1 \equiv 1$ on $[1, 2]$ and $\Psi_2 \equiv 1$ on the common first-variable support of $F_\omega$. Define
+\[
+  \widetilde{F}_\omega(x_1, x_2, v) \;:=\; \Psi_1(x_1)\,F_\omega\!\left(x_2,\, \frac{\sqrt{x_1 x_2}}{v}\right),
+\]
+which is smoothly supported in $x_1, x_2, v \asymp 1$ with uniformly bounded derivatives in $\omega$. Its two-variable Fourier transform in $(x_1, x_2)$,
+\[
+  G_\omega(\xi_1, \xi_2; v) \;:=\; \int_{\R^2} \widetilde{F}_\omega(x_1, x_2, v)\,e(-\xi_1 x_1 - \xi_2 x_2)\,dx_1\,dx_2,
+\]
+is supported in $v \asymp 1$ and satisfies $\partial_v^i G_\omega(\xi_1, \xi_2; v) \ll_{i, B} (1 + |\xi_1|)^{-B}(1 + |\xi_2|)^{-B}$ uniformly in $\omega$ for all $i, B \ge 0$. By Fourier inversion, for every $k \sim M_1$ (where $\Psi_1(k/M_1) = 1$) and every $h, c \in \Z_+$,
+\[
+  F_\omega\!\left(\frac{h}{H}, \frac{c}{C}\right)
+  \;=\;
+  \Psi_2\!\left(\frac{h}{H}\right)
+  \int_{\R^2}
+    e\!\left(\frac{\xi_1 k}{M_1}\right)
+    e\!\left(\frac{\xi_2 h}{H}\right)
+    G_\omega\!\left(\xi_1, \xi_2;\, \frac{s_\omega\sqrt{r_\omega}\,C}{4\pi\sqrt{M_1 H}}\cdot\frac{4\pi\sqrt{k h}}{s_\omega\sqrt{r_\omega}\,c}\right)
+  d\xi_1\,d\xi_2.
+\]
+We now apply the Kuznetsov trace formula between cusps $\infty$ and $1/s_\omega$ of $\Gamma_0(q_\omega)$ (generalized modulus $\gamma = s_\omega\sqrt{r_\omega}\,c$, prefactor $O(S\sqrt{R})$) with $k$-sequence $\mathcal{A}_\omega^{(\xi_1)}(k) := \mathcal{A}_\omega(k)e(\xi_1 k / M_1)$, $h$-sequence $h \mapsto \Psi_2(h/H)e(\xi_2 h/H + t_\omega h/q_\omega)$, and Bessel test function $u \mapsto G_\omega\bigl(\xi_1, \xi_2;\, \frac{s_\omega\sqrt{r_\omega}\,C}{4\pi\sqrt{M_1 H}} u\bigr)$ supported on $u \asymp \sqrt{M_1 H}/(S\sqrt{R}\,C)$ with $(u\partial_u)^j$-derivatives bounded by $O_{j,B}((1+|\xi_1|)^{-B}(1+|\xi_2|)^{-B})$. Note that $|\mathcal{A}_\omega^{(\xi_1)}(k)| = |\mathcal{A}_\omega(k)|$ pointwise, so $\|\mathcal{A}^{(\xi_1)}\|_{2,\Omega} = \|\mathcal{A}\|_{2,\Omega}$ identically.
+
+For the regular Maass spectrum, Eisenstein series, and holomorphic cusp forms, applying unweighted Cauchy--Schwarz over $\omega \in \Omega$ and the spectral basis $f$, together with Deshouillers--Iwaniec's regular large sieve~\cite[Theorem~2]{DI82} (as in~\cite[Proof of Corollary~4.5]{Pas26}) on both the $k$-sum (giving $(T^2 + M_1/(RS))\|\mathcal{A}\|_{2,\Omega}^2$ with $T := 1 + \sqrt{M_1 H}/(S\sqrt{R}\,C)$) and the $h$-sum (giving $(T^2 + H/(RS))H|\Omega|$), dividing by $T$, and using $(T^2 + H/(RS))^{1/2}/T \le (1 + H/(RS))^{1/2}$ yields the regular contribution bounded by the right-hand side of~\eqref{eq:prop-bilinear-A} without the $\theta$-factor (since $|\Omega| \le |\Omega| + X_{2,0} W_*$ and $\|\mathcal{A}\|_{2,\Omega} \le E^{1/2}$).
+
+For the exceptional Maass spectrum ($\lambda_f < 1/4$), define
+\[
+  X_2 \;:=\; \min\!\left(X_{2,0},\; \frac{|\Omega|}{W_*}\right) \;\in\; [1, X_{2,0}]
+\]
+(taking $X_2 := X_{2,0}$ if $W_* = 0$; since $W_* \le |\Omega|$ whenever $|\Omega| > 0$, we always have $X_2 \ge 1$). The Bessel transform is bounded up to $O_{\eta,B}\bigl((2+RSM_1HC)^\eta (1+|\xi_1|)^{-B}(1+|\xi_2|)^{-B}\bigr)$ by
+\[
+  \frac{1 + (R S^2 C^2 / (M_1 H))^{\theta_f}}{1 + \sqrt{M_1 H}/(S\sqrt{R}\,C)}
+  \;\ll\;
+  X_1^{\theta_f} X_2^{\theta_f} \left(1 + \frac{R S^2 C^2}{M_1 H X_1 X_2}\right)^{\!\theta},
+\]
+where we keep the last factor outside Cauchy--Schwarz over $\omega \in \Omega$ and $f$.
+\begin{itemize}[leftmargin=1.8em]
+\item Under the general hypothesis~\eqref{eq:prop-bilinear-B-cond}, the $k$-side squared sum over $\omega$ and $f$ is bounded uniformly in $\xi_1 \in \R$ by $\ll_\eta (2 + R S M_1 X_1)^\eta (1 + M_1/(RS)) E$.
+\item Specializing to $E = \|\mathcal{A}\|_{2,\Omega}^2$ and $X_1 := \max\!\bigl(1, \frac{RS}{16 M_1}\bigr)$: since $q_\omega > RS \ge \tfrac{1}{2} RS$, we have $X_1 \le \max\!\bigl(1, \frac{q_\omega}{8 M_1}\bigr)$, so~\eqref{eq:DI-Thm5} holds at every $\omega \in \Omega$ for $\mathcal{A}_\omega^{(\xi_1)}$ (with $\|\mathcal{A}_\omega^{(\xi_1)}\|_2 = \|\mathcal{A}_\omega\|_2$), and summing over $\omega$ verifies~\eqref{eq:prop-bilinear-B-cond} uniformly in $\xi_1$. Moreover, $M_1 X_1 \ge RS/16$, whence $R S^2 C^2 / (M_1 H X_1 X_{2,0}) \le 16 S C^2 / (H X_{2,0})$.
+\end{itemize}
+For the $h$-side squared sum, after the unitary Atkin--Lehner basis change at cusp $1/s_\omega$ (and reflection $z \mapsto -\bar{z}$ for the minus sign) exactly as in~\cite[Proof of Corollary~4.5]{Pas26}, collect $w_{q, t} := \#\{\omega \in \Omega : (q_\omega, t_\omega) = (q, t)\}$, so $\|w\|_1 = |\Omega|$ and $X_2 W(X_2) \le X_2 W_* \le |\Omega|$ unconditionally. Applying~\eqref{eq:Pas-Thm41} with $Z = 1 + |\xi_2|$ for $|\xi_2| \le X_2^{\eps/2}$ (and at $X_2 = 1$ with $X_2^{2\theta_f} \le (1+|\xi_2|)^{4\theta/\eps}$ for $|\xi_2| > X_2^{\eps/2}$) bounds the $h$-side squared sum by $\ll_{\eps,\eta} (2 + R S H X_{2,0})^{3\eta} (1+|\xi_2|)^{O_\eps(1)} |\Omega| (1 + H/(RS)) H$.
+
+Finally, to replace $X_2$ by $X_{2,0}$ in the outer $\theta$-factor without requiring a lower bound on $|\Omega|$, note that $1 \le X_2 \le X_{2,0}$ implies $1 + Y/X_2 \le (X_{2,0}/X_2)(1 + Y/X_{2,0})$ for every $Y \ge 0$, and since $\theta \le 1/4 < 1/2$ and $X_{2,0}/X_2 = \max(1, X_{2,0} W_*/|\Omega|) \le 1 + X_{2,0} W_*/|\Omega|$,
+\[
+  |\Omega|^{1/2}\left(\frac{X_{2,0}}{X_2}\right)^{\!\theta}
+  \;\le\;
+  |\Omega|^{1/2}\left(1 + \frac{X_{2,0} W_*}{|\Omega|}\right)^{\!1/2}
+  \;=\;
+  \bigl(|\Omega| + X_{2,0} W_*\bigr)^{1/2}.
+\]
+Multiplying the square roots of the two spectral factors and integrating over $(\xi_1, \xi_2) \in \R^2$ with $B$ sufficiently large in terms of $\eps$ completes the proof.
+\end{proof}
+
+%==============================================================================
+\section{Dispersion, Congruence Compatibility, and Three-Stratum Collision Analysis}\label{sec:dispersion}
+
+We start directly from Pascadi's dispersion reduction~\cite[Propositions~3.2--3.5 and Proposition~3.8]{Pas26}. For $M \ge N \ge 1$, $A \ge 1$, $\vartheta \in \Z\setminus\{0\}$, and an amplifier length $L \ge 2$ (with $C := 30 N L / M$), \cite[Proposition~3.8]{Pas26} gives
+\begin{equation}\label{eq:Pas-Prop38}
+\begin{split}
+  \bigl|\mathcal{K}(\alpha,\beta,\nu;\vartheta)\bigr|^2
+  &\;\ll_\eps\; (MN)^{o(1)}\|\alpha\|_2^2\|\beta\|_2^2\|\nu\|_2^2\, M N A
+  \Bigg(
+    \frac{(M+N)(N+A^2)}{N^2 A L} + \frac{M+N}{M\sqrt{N L}}
+    + \frac{|\vartheta| A}{M N}
+    \\
+    &\qquad + \frac{1}{L^{3/2}\sqrt{A}} + \frac{1}{\sqrt{M A}}
+    + \frac{1}{\sqrt{N}\,A L^3 \|\nu\|_2^2}
+      \sup_{\substack{G, G_2 \le 30 N L / M \\ D_0 \le D \le 30\frac{N L}{G M}}}
+      \sqrt{\frac{G_2 D_0\,\msS_6^\sharp}{G D^2}}
+  \Bigg),
+\end{split}
+\end{equation}
+where $\msS_6^\sharp$ is obtained from $\msS_5$ in~\cite[Proposition~3.5, (3.26)]{Pas26} by applying Poisson completion (\cite[Proposition~3.7]{Pas26}) \emph{without} moving the absolute value inside the quadruple sum over $(a_1, a_1', a_2, a_2') \sim A$.
+
+\subsection{Pointwise-bounded $\beta$ refinement}
+When $\|\beta\|_\infty$ is available, we refine the single Cauchy--Schwarz step~\cite[(3.28)]{Pas26} in the proof of~\cite[Proposition~3.5]{Pas26}:
+\begin{lemma}[Bounded-$\beta$ second Cauchy--Schwarz]\label{lem:bounded-beta}
+In~\cite[Proposition~3.5]{Pas26}, if $|\beta_n| \le \|\beta\|_\infty$ for all $n \sim N$, then
+\[
+  \msS_4^2 \;\ll\; (MN)^{o(1)}\,N^2\,\|\beta\|_\infty^4 \left(\frac{N^2}{G G_2} L(L+A)\|\nu\|_2^4 + \sup_{D_0 \le D} \msS_5\right).
+\]
+Consequently, in~\eqref{eq:Pas-Prop38}, replacing $\|\beta\|_2^2$ by $N\|\beta\|_\infty^2$ eliminates the factor $G G_2$ from inside the square root, changing the last three terms to
+\begin{equation}\label{eq:bounded-beta-T6}
+  \frac{1}{\sqrt{N A L}} + \frac{1}{\sqrt{N} L}
+  + \frac{1}{\sqrt{N}\,A L^3 \|\nu\|_2^2}
+    \sup_{\substack{G, G_2 \le 30 N L / M \\ D_0 \le D \le 30\frac{N L}{G M}}}
+    \sqrt{\frac{D_0\,\msS_6^\sharp}{G^2 D^2}}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+In~\cite[(3.28)]{Pas26}, the first factor of Cauchy--Schwarz is
+\[
+  \Sigma_\beta
+  \;=\;
+  \sum_{\substack{g \sim G \\ (g,\vartheta)=1}}
+  \sum_{\substack{g_2 \sim G_2 \\ g_2 \mid g^\infty}}
+  \sum_{r \pmod{g g_2}}
+  \sum_{\substack{u_1 \sim N/g \\ u_2 \sim N/(g g_2)}}
+  |\beta_{g u_1}\,\beta_{g g_2 u_2}|^2
+  \;\le\;
+  \|\beta\|_\infty^4 \sum_{g \sim G} \sum_{\substack{g_2 \sim G_2 \\ g_2 \mid g^\infty}} (g g_2)\,\frac{2N}{g}\,\frac{2N}{g g_2}
+  \;\ll\; (MN)^{o(1)}\,N^2\,\|\beta\|_\infty^4,
+\]
+using~\cite[Lemma~2.2]{Pas26} for $g_2 \mid g^\infty$. Combining this with~\cite[(3.30)]{Pas26} ($\msD_4 \ll (MN)^{o(1)}\frac{N^2}{G G_2} L(L+A)\|\nu\|_2^4$) and the exact $h = 0$ bound $\frac{N L^2 (L+A) A}{G}\|\nu\|_2^4$ of~\cite[Proposition~3.7]{Pas26} inside~\cite[Proposition~3.8]{Pas26} replaces $G G_2 \|\beta\|_2^4$ by $N^2 \|\beta\|_\infty^4$. The $\msD_4$ contribution to $\msS_1^2/(\|\alpha\|_2^2 N\|\beta\|_\infty^2 \|\nu\|_2^2 MNA)$ is $\frac{\sqrt{L(L+A)}}{L^2 A \sqrt{G G_2}} \ll \frac{1}{L A} \le \frac{M}{N L A}$ (for $A \le L$), while the $h = 0$ term gives $\frac{\sqrt{(L+A)/A}}{\sqrt{N G} L} \ll \frac{1}{\sqrt{N A L}} + \frac{1}{\sqrt{N} L}$, and the $\msS_6^\sharp$ factor loses $G G_2$, turning $\frac{G_2 D_0}{G D^2}$ into $\frac{D_0}{G^2 D^2}$.
+\end{proof}
+
+\subsection{Poisson completion preserving the $(a_1, a_1', a_2, a_2')$-sum}
+Following~\cite[(3.26)]{Pas26}, define the quadruple linear forms
+\[
+  \tilde\Delta_1(\mathbf{a}) \;:=\; \delta\ell_1'\ell_2'(a_1\ell_1 - a_2\ell_2) - \delta'\ell_1\ell_2(a_1'\ell_1' - a_2'\ell_2'),
+  \qquad
+  \tilde\Delta_2(\mathbf{a}) \;:=\; \delta(\ell_2')^2(a_1\ell_1 - a_2\ell_2) - \delta'\ell_2^2(a_1'\ell_1' - a_2'\ell_2').
+\]
+Note the exact polynomial identity (verified formally in Lean~4, \texttt{compatibilidade\_automatica\_z\_delta}):
+\begin{equation}\label{eq:poly-compat}
+  z\,\tilde\Delta_1(\mathbf{a}) - g_2\,\tilde\Delta_2(\mathbf{a})
+  \;=\;
+  \delta\ell_2'(z\ell_1' - g_2\ell_2')(a_1\ell_1 - a_2\ell_2)
+  \;-\;
+  \delta'\ell_2(z\ell_1 - g_2\ell_2)(a_1'\ell_1' - a_2'\ell_2'),
+\end{equation}
+which shows that the $a$-independent congruences $z\ell_1 \equiv g_2\ell_2 \pmod{d_0\delta}$ and $z\ell_1' \equiv g_2\ell_2' \pmod{d_0\delta'}$ automatically imply $z\tilde\Delta_1 \equiv g_2\tilde\Delta_2 \pmod{d_0\delta\delta'}$ for every $\mathbf{a} \in \Z^4$.
+
+\begin{proposition}[Quadruple-preserving Poisson completion]\label{prop:S5-preserved}
+Let $\msS_5$ be as in~\cite[(3.26)]{Pas26}, and partition $g = g_0 g_1$ into $O((\log 2G)^2)$ dyadic blocks $g_0 \sim G_0$, $g_1 \sim G_1$ with $G_0 G_1 \asymp G$. Define $\Omega^* = \Omega^*(G_0, G_1, G_2, D, D_0, L)$ to be the set of outer tuples $\tilde\omega = (g, g_0, g_1, g_2, \ell_1, \ell_1', \ell_2, \ell_2', d_0, \delta, \delta', z)$ satisfying
+\begin{equation}\label{eq:Omega-star}
+\begin{gathered}
+  g = g_0 g_1 \sim G,\quad g_0 \sim G_0,\quad g_1 \sim G_1,\quad (g,\vartheta)=1,\quad g_2 \sim G_2,\quad g_2 \mid g^\infty, \\
+  \ell_1,\ell_1',\ell_2,\ell_2' \in \mL_{\vartheta g},\quad (\ell_1\ell_1', \ell_2\ell_2') = 1,\quad d_0 \sim D_0,\quad |\delta|, |\delta'| \sim D/d_0,\quad (\delta,\delta') = 1, \\
+  (d_0\delta\delta', g_2\ell_1\ell_1'\ell_2\ell_2') = 1,\quad z \in \Z/(d_0|\delta\delta'|g)\Z,\quad (z, d_0\delta\delta' g_2) = 1, \\
+  (z\ell_1 - g_2\ell_2, g d_0\delta) = |d_0\delta|,\qquad (z\ell_1' - g_2\ell_2', g d_0\delta') = |d_0\delta'|.
+\end{gathered}
+\end{equation}
+For each $\tilde\omega \in \Omega^*$ and each $\Delta \in \Z\setminus\{0\}$ with $(\Delta, g_0) = 1$, put
+\begin{equation}\label{eq:A-tilde}
+  \widetilde{\mathcal{A}}_{\tilde\omega}(\Delta)
+  \;:=\;
+  \sum_{\substack{a_1, a_1', a_2, a_2' \sim A \\ a_1\ell_1 \neq a_2\ell_2,\; a_1'\ell_1' \neq a_2'\ell_2' \\ \tilde\Delta_1(\mathbf{a}) = g_1 g_2 \Delta,\; g_1 \mid \tilde\Delta_2(\mathbf{a}) \\ z\Delta \equiv \tilde\Delta_2(\mathbf{a})/g_1 \pmod{d_0\delta\delta' g_0}}}
+  \nu_{a_1}\,\overline{\nu_{a_1'}}\,\overline{\nu_{a_2}}\,\nu_{a_2'}.
+\end{equation}
+Then for every $\eps > 0$,
+\begin{equation}\label{eq:S5-S6-sharp}
+  \msS_5
+  \;\ll_\eps\;
+  (MN)^{o(1)}\left(
+    \frac{N L^2 (L + A) A}{G}\|\nu\|_2^4
+    \;+\;
+    \frac{N D_0}{G^2 D^2 L^2} \sup_{G_0 G_1 \asymp G} \msS_6^\sharp(G_0, G_1)
+  \right),
+\end{equation}
+where
+\begin{equation}\label{eq:S6-sharp}
+\begin{split}
+  \msS_6^\sharp(G_0, G_1)
+  \;:=\;
+  \sum_{\tilde\omega \in \Omega^*}
+  \Bigg|
+    &\sum_{\substack{\Delta \in \Z\setminus\{0\} \\ (\Delta, g_0) = 1}} \widetilde{\mathcal{A}}_{\tilde\omega}(\Delta)
+    \sum_{1 \le |h| \le (MN)^\eps \frac{G D^2 L^2}{G_2 D_0}}
+    e\!\left(h\,\frac{z\,\overline{\ell_2\ell_2'}}{d_0|\delta\delta'|g}\right) \\
+    &\times \sum_{\substack{u_2 \in \Z \\ (u_2, d_0\delta\delta' g \ell_1\ell_1') = 1}}
+    \frac{1}{u_2}\,\Phi\!\left(\frac{u_2 G G_2}{N}\right)
+    \widehat{\Phi}\!\left(\frac{h N}{G d_0|\delta\delta'|g u_2 \ell_2\ell_2'}\right)
+    S\!\left(\vartheta\Delta\overline{\ell_1\ell_1'|\delta\delta'|g g_0},\, h;\, u_2\ell_2\ell_2'\right)
+  \Bigg|.
+\end{split}
+\end{equation}
+Moreover, partitioning $\Omega^* = \Omega_{\mathrm{I}}^* \sqcup \Omega_{\mathrm{II}}^* \sqcup \Omega_{\mathrm{III}}^*$ according to the number of coincidences among the prime pairs $(\ell_1, \ell_1')$ and $(\ell_2, \ell_2')$ (Stratum~I: $\ell_1 \neq \ell_1'$ and $\ell_2 \neq \ell_2'$; Stratum~II: exactly one equality; Stratum~III: both equal), we have
+\begin{equation}\label{eq:Omega-sizes}
+  |\Omega_{\mathrm{I}}^*| \;\ll\; (MN)^{o(1)}\frac{G_0^2 G_1^2 D^2 L^4}{D_0},
+  \qquad
+  |\Omega_{\mathrm{II}}^*| \;\ll\; (MN)^{o(1)}\frac{G_0^2 G_1^2 D^2 L^3}{D_0},
+  \qquad
+  |\Omega_{\mathrm{III}}^*| \;\ll\; (MN)^{o(1)}\frac{G_0^2 G_1^2 D^2 L^2}{D_0}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+In~\cite[Proof of Proposition~3.7]{Pas26}, putting $u_1 \equiv z u_2 \pmod{d_0|\delta\delta'|g}$ and applying Kloosterman completion (\cite[Lemma~2.5]{Pas26}) produces~\cite[(3.35)--(3.37)]{Pas26}, splitting the inner sum into the $h = 0$ piece $\msE_5$ and the nonzero frequencies $\msS_5''$. For $\msE_5$, applying the triangle inequality over $(a_1, a_1', a_2, a_2', z)$ reproduces Pascadi's exact bound $\frac{N D_0}{G^2 D^2 L^2}\msF_5 \ll (MN)^{o(1)}\frac{N L^2 (L+A) A}{G}\|\nu\|_2^4$ verbatim. For $\msS_5''$, we pull only the $a$-independent conditions on $z \pmod{d_0|\delta\delta'|g}$ outside the absolute value, retaining the quadruple sum over $(a_1, a_1', a_2, a_2')$ inside and collecting by $\Delta = \Delta_1$, which gives~\eqref{eq:S6-sharp}. Finally, for fixed $g_0, g_1, g_2, \ell_1, \ell_1', \ell_2, \ell_2', d_0, \delta, \delta'$, the congruences $z\ell_1 \equiv g_2\ell_2 \pmod{d_0\delta}$ and $z\ell_1' \equiv g_2\ell_2' \pmod{d_0\delta'}$ determine $z$ uniquely modulo $d_0|\delta\delta'|$ (when compatible), leaving at most $g = g_0 g_1$ lifts to $\Z/(d_0|\delta\delta'|g)\Z$. Multiplying by the counts $G_0 G_1 (MN)^{o(1)}$ for $(g_0, g_1, g_2)$, $O(D^2/D_0)$ for $(d_0, \delta, \delta')$, and $L^4, L^3, L^2$ for the primes in Strata~I, II, III gives~\eqref{eq:Omega-sizes}.
+\end{proof}
+
+\subsection{Three-stratum collision bounds and $\ell^2$-energy of $\widetilde{\mathcal{A}}_{\tilde\omega}$}
+Notice that by the box decomposition~\cite[Lemma~2.9]{Pas26} used in~\cite[Proposition~3.5]{Pas26}, we always have $(\ell_1\ell_1', \ell_2\ell_2') = 1$ (so $\ell_1 \neq \ell_2$, $\ell_1' \neq \ell_2'$, $\ell_1 \neq \ell_2'$, $\ell_2 \neq \ell_1'$).
+
+\begin{lemma}[Three-stratum collision multiplicities for $A \le L$]\label{lem:strata-collisions}
+Assume $1 \le A \le L$, and fix any $\tilde\omega \in \Omega^*$. For any fixed $\mathbf{b} = (b_1, b_2, b_1', b_2') \in (A, 2A]^4$, let $\mathcal{N}_{\tilde\omega}(\mathbf{b}) := \#\{\mathbf{a} \in (A, 2A]^4 : \tilde\Delta_1(\mathbf{a}) = \tilde\Delta_1(\mathbf{b})\}$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+\item \emph{(Stratum~I: $\ell_1 \neq \ell_1'$ and $\ell_2 \neq \ell_2'$)} $\mathcal{N}_{\tilde\omega}(\mathbf{b}) = 1$ identically (strict injectivity).
+\item \emph{(Stratum~II: exactly one equality)} $\mathcal{N}_{\tilde\omega}(\mathbf{b}) \le 1 + \frac{4 A D_0}{D}$.
+\item \emph{(Stratum~III: $\ell_1 = \ell_1'$ and $\ell_2 = \ell_2'$)} $\mathcal{N}_{\tilde\omega}(\mathbf{b}) \le 8 A^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Put $x_i := a_i - b_i$ and $x_i' := a_i' - b_i'$, so $|x_i|, |x_i'| < A \le L < \min(\ell_1, \ell_2, \ell_1', \ell_2')$. The equality $\tilde\Delta_1(\mathbf{a}) = \tilde\Delta_1(\mathbf{b})$ reads
+\begin{equation}\label{eq:coll-eq}
+  \delta\ell_1'\ell_2'(x_1\ell_1 - x_2\ell_2) \;=\; \delta'\ell_1\ell_2(x_1'\ell_1' - x_2'\ell_2').
+\end{equation}
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item Since $(\delta\delta', \ell_1\ell_2\ell_1'\ell_2') = 1$ and the four primes are pairwise distinct, reducing~\eqref{eq:coll-eq} modulo $\ell_1, \ell_2, \ell_1', \ell_2'$ in turn yields $\ell_1 \mid x_2$, $\ell_2 \mid x_1$, $\ell_1' \mid x_2'$, $\ell_2' \mid x_1'$. Since each $|x_i|, |x_i'| < L < \min(\ell_1,\ell_2,\ell_1',\ell_2')$, all four vanish: $\mathbf{a} = \mathbf{b}$. (Formalized in Lean~4 as \texttt{injetividade\_estrato\_I}.)
+\item By symmetry suppose $\ell_1 = \ell_1'$ and $\ell_2 \neq \ell_2'$. Dividing~\eqref{eq:coll-eq} by $\ell_1$ gives $\delta\ell_2'(x_1\ell_1 - x_2\ell_2) = \delta'\ell_2(x_1'\ell_1 - x_2'\ell_2')$. Reducing modulo $\ell_2$ and $\ell_2'$ yields $\ell_2 \mid x_1$ and $\ell_2' \mid x_1'$, forcing $x_1 = x_1' = 0$. Cancelling $-\ell_2\ell_2'$ leaves $\delta x_2 = \delta' x_2'$. Since $(\delta, \delta') = 1$ and $d_0 \sim D_0$ ($d_0 \le 2D_0$) implies $|\delta|, |\delta'| > D/d_0 \ge D/(2D_0)$, we must have $x_2 = \delta' t$ and $x_2' = \delta t$ with $|t| < A / \min(|\delta|, |\delta'|) \le 2 A D_0 / D$, leaving at most $1 + 4 A D_0 / D$ integer values of $t$.
+\item When $\ell_1 = \ell_1'$ and $\ell_2 = \ell_2'$, dividing~\eqref{eq:coll-eq} by $\ell_1\ell_2$ gives $(\delta x_1 - \delta' x_1')\ell_1 = (\delta x_2 - \delta' x_2')\ell_2$. For each of the $< 2A$ choices of $x_1' \in (-A, A)$, the congruence $\delta x_1 \equiv \delta' x_1' \pmod{\ell_2}$ fixes $x_1 \bmod{\ell_2}$, leaving at most $2$ values of $x_1 \in (-A, A)$ (as $2A \le 2L < 2\ell_2$). This fixes $u := (\delta x_1 - \delta' x_1')/\ell_2$, and for each of the $< 2A$ choices of $x_2' \in (-A, A)$, $x_2 = (\delta' x_2' + u\ell_1)/\delta$ is uniquely determined, giving $< 8 A^2$ solutions. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[$\ell^2$-energy of $\widetilde{\mathcal{A}}_{\tilde\omega}$ across $\Omega^*$]\label{lem:A-energy}
+Assume $1 \le A \le L$, and let $\mathcal{M}_\iota$ denote the collision bound of Lemma~\ref{lem:strata-collisions} on Stratum $\iota \in \{\mathrm{I}, \mathrm{II}, \mathrm{III}\}$ ($\mathcal{M}_{\mathrm{I}} = 1$, $\mathcal{M}_{\mathrm{II}} = 1 + 4 A D_0 / D$, $\mathcal{M}_{\mathrm{III}} = 8 A^2$), and write $L_\iota \in \{L^4, L^3, L^2\}$ for the corresponding prime-tuple count. Then:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item \emph{(Bound~1: pure $\ell^2$ in $\nu$, saving $G_1$ via $g_1 \mid \tilde\Delta_1 \neq 0$):}
+\begin{equation}\label{eq:energy-B1}
+  \sum_{\tilde\omega \in \Omega_\iota^*} \sum_{\Delta \neq 0} \bigl|\widetilde{\mathcal{A}}_{\tilde\omega}(\Delta)\bigr|^2
+  \;\ll\;
+  (MN)^{o(1)}\,\mathcal{M}_\iota\,\frac{G_0 G_1 D^2 L_\iota}{D_0}\,\|\nu\|_2^8.
+\end{equation}
+\item \emph{(Bound~2, Stratum~I only: $\ell^4$ in $\nu$, saving $G_2$ via $\tilde\Delta_1 \equiv 0 \pmod{g_2}$, valid when $G_2 \le 30 L$):}
+\begin{equation}\label{eq:energy-B2}
+  \sum_{\tilde\omega \in \Omega_{\mathrm{I}}^*} \sum_{\Delta \neq 0} \bigl|\widetilde{\mathcal{A}}_{\tilde\omega}(\Delta)\bigr|^2
+  \;\ll\;
+  (MN)^{o(1)}\,\frac{G_0 G_1^2 D^2 L^4}{D_0 G_2}\,A^2\,\|\nu\|_4^8.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For each fixed $\tilde\omega \in \Omega_\iota^*$, Cauchy--Schwarz on the fiber of $\tilde\Delta_1(\mathbf{a}) = g_1 g_2 \Delta$ gives
+\[
+  \sum_{\Delta \neq 0} \bigl|\widetilde{\mathcal{A}}_{\tilde\omega}(\Delta)\bigr|^2
+  \;\le\;
+  \mathcal{M}_\iota \sum_{\substack{\mathbf{a} \in (A, 2A]^4 \\ g_1 g_2 \mid \tilde\Delta_1(\mathbf{a}) \neq 0,\; g_1 \mid \tilde\Delta_2(\mathbf{a}) \\ z\Delta_1(\mathbf{a}) \equiv \Delta_2(\mathbf{a}) \pmod{g_0}}} |\nu_{a_1}\nu_{a_2}\nu_{a_1'}\nu_{a_2'}|^2.
+\]
+Sum first over the lifts $z \pmod{d_0|\delta\delta'|g}$ (with all other coordinates of $\tilde\omega$ fixed): because $(\Delta_1(\mathbf{a}), g_0) = 1$, for each $\mathbf{a}$ the congruence $z\Delta_1(\mathbf{a}) \equiv \Delta_2(\mathbf{a}) \pmod{g_0}$ fixes $z \bmod{g_0}$, leaving at most $g_1$ values of $z$ (\cite[Lemma~3.6]{Pas26}). Hence
+\begin{equation}\label{eq:sum-z-energy}
+  \sum_{\tilde\omega \in \Omega_\iota^*} \sum_{\Delta \neq 0} \bigl|\widetilde{\mathcal{A}}_{\tilde\omega}(\Delta)\bigr|^2
+  \;\le\;
+  \mathcal{M}_\iota\,G_1
+  \sum_{\substack{g_0 \sim G_0,\; g_1 \sim G_1 \\ g_2 \sim G_2,\; g_2 \mid (g_0 g_1)^\infty}}
+  \sum_{\substack{d_0 \sim D_0,\; |\delta|, |\delta'| \sim D/d_0 \\ (\ell_1,\ell_1',\ell_2,\ell_2') \in \text{Stratum }\iota}}
+  \sum_{\substack{\mathbf{a} \sim A \\ g_1 g_2 \mid \tilde\Delta_1(\mathbf{a}) \neq 0}}
+  |\nu_{a_1}\nu_{a_2}\nu_{a_1'}\nu_{a_2'}|^2.
+\end{equation}
+For~(a), fix $g_0, d_0, \delta, \delta', \ell_1, \ell_1', \ell_2, \ell_2', \mathbf{a}$ first: since $g_1 g_2 \mid \tilde\Delta_1(\mathbf{a}) \neq 0$, the divisor bound leaves at most $(MN)^{o(1)}$ pairs $(g_1, g_2)$. Summing trivially over $g_0 \sim G_0$, $(d_0, \delta, \delta')$ ($O(D^2/D_0)$), the primes ($L_\iota$), and $\mathbf{a}$ ($\|\nu\|_2^8$) yields~\eqref{eq:energy-B1}.
+
+For~(b) (on Stratum~I, where $\mathcal{M}_{\mathrm{I}} = 1$ and the four primes $\ell_1, \ell_2, \ell_1', \ell_2'$ are pairwise distinct), fix $g_0, g_1, g_2$ ($G_0 G_1 (MN)^{o(1)}$ choices), $d_0, \delta, \delta'$ ($O(D^2/D_0)$), and $\mathbf{a}$. The congruence $\tilde\Delta_1(\mathbf{a}) \equiv 0 \pmod{g_2}$ is linear in each of $\ell_1, \ell_2, \ell_1', \ell_2'$ when the other three primes are fixed, with constant term equal to $a_2, a_1, a_2', a_1'$ times a unit modulo $g_2$ respectively (verbatim as in~\cite[Proof of Proposition~4.6, (4.8)]{Pas26}). Taking the geometric mean of the four linear-congruence bounds gives $\ll L^4 G_2^{-1} (a_1 a_2 a_1' a_2', g_2)^{1/4}$ choices of primes (using $G_2 \ll L$). For each $a_j$, Cauchy--Schwarz and~\cite[Lemma~2.3]{Pas26} give
+\[
+  \sum_{a \sim A} |\nu_a|^2 (a, g_2)^{1/4}
+  \;\le\;
+  \|\nu\|_4^2 \left(\sum_{a \sim A} (a, g_2)^{1/2}\right)^{\!1/2}
+  \;\ll\; (MN)^{o(1)}\,A^{1/2}\,\|\nu\|_4^2.
+\]
+Raising to the fourth power gives $(MN)^{o(1)} A^2 \|\nu\|_4^8$, proving~\eqref{eq:energy-B2}.
+\end{proof}
+
+\subsection{Level-multiplicity bound $W_*$ on $\Omega^*$}
+\begin{lemma}[Level multiplicity with constant weight]\label{lem:W-star}
+For each stratum $\iota \in \{\mathrm{I}, \mathrm{II}, \mathrm{III}\}$, set the deterministic level-averaging parameter
+\begin{equation}\label{eq:X20-val}
+  X_{2,0}^{(\iota)} \;:=\; \frac{G_0 D^2 L_\iota}{D_0} \;\ge\; 1,
+\end{equation}
+and let $W_{*,\iota}$ be the multiplicity quantity of Proposition~\ref{prop:bilinear-kl} for $\Omega = \Omega_\iota^*$ with $q_{\tilde\omega} = P d_0|\delta\delta'|g g_0$ and $t_{\tilde\omega} = P g_0 z \overline{\ell_2\ell_2'} \pmod{q_{\tilde\omega}}$. Then
+\begin{equation}\label{eq:W-star-bound}
+  W_{*,\iota} \;\ll\; (MN)^{o(1)}\,G_0 G_1^2,
+  \qquad\text{and consequently}\qquad
+  |\Omega_\iota^*| + X_{2,0}^{(\iota)} W_{*,\iota}
+  \;\ll\; (MN)^{o(1)}\,\frac{G_0^2 G_1^2 D^2 L_\iota}{D_0}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We follow the congruence argument of~\cite[Proof of Proposition~4.6, (4.7)]{Pas26}, noting that the extra factor $g_0 \mid \gcd(q_{\tilde\omega}, t_{\tilde\omega})$ offsets the extra factor $G_0$ of $z$-lifts in $\Omega^*$. Fix any triple $(x, y, j)$ occurring in $W_{*,\iota}$, so $j \nmid x - 1$, $j \nmid x + 1$, and $(x - j t_{\tilde\omega})(y + j t_{\tilde\omega}) \equiv 1 \pmod{j q_{\tilde\omega}}$. Since $P g_0$ divides both $q_{\tilde\omega} = P d_0|\delta\delta'|g g_0$ and $t_{\tilde\omega} = P g_0 z\overline{s} \pmod{q_{\tilde\omega}}$, reducing the congruence modulo $P g_0$ gives $xy \equiv 1 \pmod{P g_0}$, i.e.\ $P g_0 \mid xy - 1$. Since $j \nmid x \mp 1$ implies $xy \neq 1$, the divisor bound leaves at most $(MN)^{o(1)}$ choices for $(\ell_1, \ell_1', \ell_2, \ell_2', g_0)$.
+
+Next, sum trivially over $g_1 \sim G_1$ ($O(G_1)$ choices); for each $(g_0, g_1)$, \cite[Lemma~2.2]{Pas26} gives $(MN)^{o(1)}$ choices of $g_2 \sim G_2$ with $g_2 \mid (g_0 g_1)^\infty$. With $(g_0, g_1, g_2, \ell_1, \ell_1', \ell_2, \ell_2')$ now fixed, the congruences $t_{\tilde\omega} \equiv g_0 g_2 \ell_1' \ell_2 \pmod{d_0|\delta|}$ and $t_{\tilde\omega} \equiv g_0 g_2 \ell_1 \ell_2' \pmod{d_0|\delta'|}$ (\cite[Proof of Proposition~4.6]{Pas26}) force $d_0|\delta|$ and $d_0|\delta'|$ to divide the nonzero integers $(x - j g_0 g_2 \ell_1'\ell_2)(y + j g_0 g_2 \ell_1'\ell_2) - 1$ and $(x - j g_0 g_2 \ell_1\ell_2')(y + j g_0 g_2 \ell_1\ell_2') - 1$, leaving $(MN)^{o(1)}$ choices for $(d_0, \delta, \delta')$. Finally, $z$ is determined modulo $d_0|\delta\delta'|$ and has at most $g = g_0 g_1$ lifts modulo $d_0|\delta\delta'|g$. Multiplying $G_1 \cdot (G_0 G_1) = G_0 G_1^2$ yields the first estimate of~\eqref{eq:W-star-bound}; combining it with~\eqref{eq:Omega-sizes} and~\eqref{eq:X20-val} yields the second.
+\end{proof}
+
+%==============================================================================
+\section{Proof of the Trilinear Kloosterman Fraction Bounds}\label{sec:proof-main}
+
+\subsection{Proof of Theorems~\ref{thm:main-trilinear} and~\ref{thm:main-bounded-beta}}
+Fix a dyadic block $(G_0, G_1, G_2, D, D_0)$ with $G = G_0 G_1$, $G, G_2 \le 30 N L / M$, $D_0 \le D \le 30 N L / (G M)$, and $M \ge N$, $1 \le A \le L \le N$, $|\vartheta| A \le M N$. On each stratum $\iota \in \{\mathrm{I}, \mathrm{II}, \mathrm{III}\}$, we split $\Delta \neq 0$ by sign and dyadic size $k = d_0|\vartheta\Delta| \sim M_1$ and split $h$ by sign and dyadic size $|h| \sim H$, with
+\[
+  R \asymp \frac{L^2 G_0^2 G_1 D^2}{D_0},
+  \qquad
+  S \asymp L^2,
+  \qquad
+  C = \frac{N}{G G_2},
+  \qquad
+  H \ll (MN)^\eps \frac{G D^2 L^2}{D_0 G_2},
+  \qquad
+  M_1 \ll \frac{|\vartheta| A D L^3}{G_1 G_2}.
+\]
+Notice that
+\[
+  \frac{H}{RS} \ll (MN)^\eps,
+  \qquad
+  \frac{M_1 H}{R S^2 C^2} \ll (MN)^\eps \frac{|\vartheta| A G D}{N^2 L} \ll (MN)^\eps,
+  \qquad
+  \frac{M_1}{RS} \ll \frac{|\vartheta| A D_0}{G_0^2 G_1^2 G_2 D L} \le \frac{|\vartheta| A}{L}.
+\]
+Apply Proposition~\ref{prop:bilinear-kl} (specifically~\eqref{eq:prop-bilinear-A}) with the deterministic choice $X_{2,0} = X_{2,0}^{(\iota)} = \frac{G_0 D^2 L_\iota}{D_0} \ge 1$ and $(|\Omega_\iota^*| + X_{2,0}^{(\iota)} W_{*,\iota})^{1/2} \ll (MN)^{o(1)} \frac{G_0 G_1 D L_\iota^{1/2}}{D_0^{1/2}}$ from Lemma~\ref{lem:W-star}. At $H = \frac{G D^2 L^2}{D_0 G_2}$ (using monotonicity of $\sqrt{H}(1 + y/H)^\theta$ in $H$):
+\[
+  S\sqrt{R H} \;\asymp\; \frac{L^4 G_0^{3/2} G_1 D^2}{D_0 G_2^{1/2}},
+  \qquad
+  \frac{S C^2}{H X_{2,0}^{(\iota)}}
+  \;\asymp\;
+  \frac{N^2 D_0^2}{G_0^4 G_1^3 G_2 D^4 L_\iota}.
+\]
+
+\medskip
+\noindent\textbf{Case 1: Proof of Theorem~\ref{thm:main-trilinear} ($M = N$, pure $\ell^2$ in $\alpha, \beta$, $\|\nu\|_4$).}
+On Stratum~I ($\mathcal{M}_{\mathrm{I}} = 1$, $L_{\mathrm{I}} = L^4$), using $\min(\text{Bound~1}, \text{Bound~2})$ from Lemma~\ref{lem:A-energy} (noting $\|\nu\|_2^2 \le A^{1/2}\|\nu\|_4^2$, so $\|\nu\|_2^8 \le A^2 \|\nu\|_4^8$), we obtain
+\[
+  \|\widetilde{\mathcal{A}}\|_{2, \Omega_{\mathrm{I}}^*}\,\bigl(|\Omega_{\mathrm{I}}^*| + X_{2,0}^{(\mathrm{I})} W_{*,\mathrm{I}}\bigr)^{1/2}
+  \;\ll\;
+  (MN)^{o(1)}\,\frac{G_0^{3/2} G_1^{3/2} D^2 L^4}{D_0}\,\min\!\left(1, \sqrt{\frac{G_1}{G_2}}\right)\,A\,\|\nu\|_4^4.
+\]
+Hence Proposition~\ref{prop:bilinear-kl} gives on Stratum~I:
+\begin{equation}\label{eq:S6-stratum-B}
+  \msS_{6,\mathrm{I}}^\sharp
+  \;\ll_\eps\;
+  (N|\vartheta|)^{O(\eps)}\,A\,\|\nu\|_4^4\,\left(1 + \frac{|\vartheta|A}{L}\right)^{\!1/2}
+  \frac{G_0^3 G_1^{5/2} D^4 L^8}{D_0^2 G_2^{1/2}}
+  \min\!\left(1, \sqrt{\frac{G_1}{G_2}}\right)
+  \left(1 + \frac{N^2 D_0^2}{G_0^4 G_1^3 G_2 D^4 L^4}\right)^{\!\theta}.
+\end{equation}
+On Strata~II and~III we simply use Bound~1~\eqref{eq:energy-B1} alone (with $\|\nu\|_2^8 \le A^2 \|\nu\|_4^8$ and no $G_2$-saving), giving the same estimate with $L^8$ replaced by $\mathcal{M}_\iota^{1/2} L^4 L_\iota$, $L^4$ inside the $\theta$-factor replaced by $L_\iota$, and $\min(1, \sqrt{G_1/G_2})$ omitted. Multiplying $\msS_{6,\iota}^\sharp$ by $\frac{G_2 D_0}{G_0 G_1 D^2}$ (the prefactor inside the square root of~\eqref{eq:Pas-Prop38}) yields on Stratum~I
+\[
+  \mathcal{F}_{\mathrm{reg}}^{(\mathrm{I})}
+  \;=\;
+  L^8\cdot
+  \frac{G_0^2 G_1^{3/2} G_2^{1/2} D^2}{D_0}\,\min\!\left(1, \sqrt{\frac{G_1}{G_2}}\right),
+  \qquad
+  \mathcal{F}_{\mathrm{exc}}^{(\mathrm{I})}
+  \;=\;
+  \mathcal{F}_{\mathrm{reg}}^{(\mathrm{I})} \cdot \left(\frac{N^2 D_0^2}{G_0^4 G_1^3 G_2 D^4 L^4}\right)^{\!\theta},
+\]
+and on $\iota \in \{\mathrm{II}, \mathrm{III}\}$ (using Bound~1 alone)
+\[
+  \mathcal{F}_{\mathrm{reg}}^{(\iota)}
+  \;=\;
+  \mathcal{M}_\iota^{1/2}\,L^4 L_\iota\cdot
+  \frac{G_0^2 G_1^{3/2} G_2^{1/2} D^2}{D_0},
+  \qquad
+  \mathcal{F}_{\mathrm{exc}}^{(\iota)}
+  \;=\;
+  \mathcal{F}_{\mathrm{reg}}^{(\iota)} \cdot \left(\frac{N^2 D_0^2}{G_0^4 G_1^3 G_2 D^4 L_\iota}\right)^{\!\theta}.
+\]
+We verify exact dominance over the polytope $G_0 G_1 D \le 30 L$, $G_2 \le 30 L$, $1 \le D_0 \le D$ for every $\theta \in [0, 7/64]$ (certified over $\Q$ in Lean~4):
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Stratum~I, Region~A ($G_1 \le G_2$, so $\min = G_1^{1/2} G_2^{-1/2}$):}
+  $\mathcal{F}_{\mathrm{reg}}^{(\mathrm{I})} = L^8 \frac{(G_0 G_1 D)^2}{D_0} \ll L^{10}$, and
+  \[
+    \mathcal{F}_{\mathrm{exc}}^{(\mathrm{I})}
+    \;=\;
+    N^{2\theta} L^{8-4\theta}\, G_0^{2-4\theta} G_1^{2-3\theta} G_2^{-\theta} D^{2-4\theta} D_0^{2\theta-1}
+    \;\le\;
+    N^{2\theta} L^{8-4\theta}\,(G_0 G_1 D)^{2-4\theta} \left(\frac{G_1}{G_2}\right)^{\!\theta} D_0^{2\theta-1}
+    \;\ll\; N^{2\theta} L^{10-8\theta},
+  \]
+  since $G_1/G_2 \le 1$ and $2\theta - 1 < 0$.
+\item \emph{Stratum~I, Region~B ($G_1 \ge G_2$, so $\min = 1$):}
+  $\mathcal{F}_{\mathrm{reg}}^{(\mathrm{I})} = L^8 \frac{(G_0 G_1 D)^2}{D_0}\sqrt{\frac{G_2}{G_1}} \ll L^{10}$, and
+  \[
+    \mathcal{F}_{\mathrm{exc}}^{(\mathrm{I})}
+    \;=\;
+    N^{2\theta} L^{8-4\theta}\,(G_0 G_1 D)^{2-4\theta} \left(\frac{G_2}{G_1}\right)^{\!\frac{1}{2}-\theta} D_0^{2\theta-1}
+    \;\ll\; N^{2\theta} L^{10-8\theta},
+  \]
+  since $G_2/G_1 \le 1$ and $\tfrac{1}{2} - \theta > 0$.
+\item \emph{Stratum~II (Bound~1 alone):} Since $A \le L$ and $D \le 30 L$, we have $\mathcal{M}_{\mathrm{II}} = 1 + 4 A D_0 / D \le 34 L D_0 / D$, and $L_{\mathrm{II}} = L^3$. Hence
+  \[
+    \mathcal{F}_{\mathrm{reg}}^{(\mathrm{II})}
+    \;\ll\;
+    L^{\frac{15}{2}}\,G_0^2 G_1^{\frac{3}{2}} G_2^{\frac{1}{2}} D^{\frac{3}{2}} D_0^{-\frac{1}{2}}
+    \;\le\;
+    L^{\frac{15}{2}}(G_0 G_1 D)^2 G_2^{\frac{1}{2}}
+    \;\ll\; L^{10},
+  \]
+  and
+  \[
+    \mathcal{F}_{\mathrm{exc}}^{(\mathrm{II})}
+    \;\ll\;
+    N^{2\theta} L^{\frac{15}{2}-3\theta}\,
+    G_0^{2-4\theta} G_1^{\frac{3}{2}-3\theta} G_2^{\frac{1}{2}-\theta} D^{\frac{3}{2}-4\theta} D_0^{2\theta-\frac{1}{2}}
+    \;\le\;
+    N^{2\theta} L^{\frac{15}{2}-3\theta}\,(G_0 G_1 D)^{2-4\theta}\,G_2^{\frac{1}{2}-\theta}
+    \;\ll\; N^{2\theta} L^{10-8\theta},
+  \]
+  using $\frac{3}{2}-3\theta \le 2-4\theta$, $\frac{3}{2}-4\theta < 2-4\theta$, and $2\theta - \frac{1}{2} \le -\frac{9}{32} < 0$.
+\item \emph{Stratum~III (Bound~1 alone):} Since $\mathcal{M}_{\mathrm{III}} = 8 A^2 \le 8 L^2$ and $L_{\mathrm{III}} = L^2$,
+  \[
+    \mathcal{F}_{\mathrm{reg}}^{(\mathrm{III})}
+    \;\ll\;
+    L^7\,G_0^2 G_1^{\frac{3}{2}} G_2^{\frac{1}{2}} D^2 D_0^{-1}
+    \;\le\;
+    L^7(G_0 G_1 D)^2 G_2^{\frac{1}{2}}
+    \;\ll\; L^{\frac{19}{2}} \;\ll\; L^{10},
+  \]
+  and
+  \[
+    \mathcal{F}_{\mathrm{exc}}^{(\mathrm{III})}
+    \;\ll\;
+    N^{2\theta} L^{7-2\theta}\,
+    G_0^{2-4\theta} G_1^{\frac{3}{2}-3\theta} G_2^{\frac{1}{2}-\theta} D^{2-4\theta} D_0^{2\theta-1}
+    \;\le\;
+    N^{2\theta} L^{7-2\theta}\,(G_0 G_1 D)^{2-4\theta}\,G_2^{\frac{1}{2}-\theta}
+    \;\ll\; N^{2\theta} L^{\frac{19}{2}-7\theta} \;\ll\; N^{2\theta} L^{10-8\theta},
+  \]
+  since $\frac{1}{2} - \theta > 0$.
+\end{itemize}
+Summing over the $O((\log N)^5)$ dyadic blocks gives $\frac{G_2 D_0}{G D^2}\msS_6^\sharp \ll (N|\vartheta|)^{o(1)} A \|\nu\|_4^4 (1 + |\vartheta|A/L)^{1/2} (L^{10} + N^{2\theta} L^{10-8\theta})$. Substituting into~\eqref{eq:Pas-Prop38}—noting that if $L > N^{1/4}$ then $L^2/\sqrt{N} > 1$ makes~\eqref{eq:thm-main-L} trivial (by the trivial bound $\sqrt{N^2 A}\|\alpha\|_2\|\beta\|_2\|\nu\|_2$), so we may assume $L \le N^{1/4}$, whence $L^{10} \le N^{2\theta} L^{10-8\theta}$—yields~\eqref{eq:thm-main-L}. For $\vartheta = 1$, balancing $\frac{1}{\sqrt{A L}}$ against $\frac{L^{1-2\theta}}{N^{1/4-\theta/2}\sqrt{A}}$ gives $L^{3/2 - 2\theta} = N^{1/4 - \theta/2}$, i.e.\ $L = N^{\frac{1-2\theta}{6-8\theta}}$, which yields~\eqref{eq:thm-main-opt} and~\eqref{eq:thm-main-KS} (all remaining terms in~\eqref{eq:thm-main-L} are $\le (A L)^{-1/2}$ for $1 \le A \le L$). \qed
+
+\medskip
+\noindent\textbf{Case 2: Proof of Theorem~\ref{thm:main-bounded-beta} ($M \ge N$, bounded $\beta$, pure $\ell^2$ in $\alpha, \nu$).}
+Here we use ONLY Bound~1~\eqref{eq:energy-B1} of Lemma~\ref{lem:A-energy} (pure $\ell^2$ in $\nu$, no $G_2$-saving needed) and replace $\frac{G_2 D_0}{G D^2}$ by $\frac{D_0}{G^2 D^2}$ via Lemma~\ref{lem:bounded-beta}. Multiplying the resulting $\msS_{6,\mathrm{I}}^\sharp$ by $\frac{D_0}{G_0^2 G_1^2 D^2}$ gives
+\begin{align*}
+  \widetilde{\mathcal{F}}_{\mathrm{reg}}^{(\mathrm{I})}
+  &\;=\;
+  L^8\,\frac{G_0 G_1^{1/2} D^2}{D_0 G_2^{1/2}}
+  \;\le\;
+  L^8 (G_0 G_1 D)^2
+  \;\ll\;
+  \frac{N^2 L^{10}}{M^2}, \\
+  \widetilde{\mathcal{F}}_{\mathrm{exc}}^{(\mathrm{I})}
+  &\;=\;
+  N^{2\theta} L^{8-4\theta}\,
+  G_0^{1-4\theta} G_1^{\frac{1}{2}-3\theta} G_2^{-\frac{1}{2}-\theta} D^{2-4\theta} D_0^{2\theta-1}
+  \;\le\;
+  N^{2\theta} L^{8-4\theta}\,(G_0 G_1 D)^{2-4\theta}
+  \;\ll\;
+  \frac{N^{2-2\theta} L^{10-8\theta}}{M^{2-4\theta}},
+\end{align*}
+since $1 - 4\theta < 2 - 4\theta$, $\tfrac{1}{2} - 3\theta < 2 - 4\theta$, $-\tfrac{1}{2} - \theta < 0$, $2\theta - 1 < 0$, and $G_0 G_1 D \le 30 N L / M$. Comparing Strata~II and~III directly against Stratum~I at the same $(G_0, G_1, G_2, D, D_0)$ multiplies $\widetilde{\mathcal{F}}_{\mathrm{reg}}$ by $\mathcal{M}_\iota^{1/2} L_\iota / L^4$ and $\widetilde{\mathcal{F}}_{\mathrm{exc}}$ by $\mathcal{M}_\iota^{1/2} (L_\iota / L^4)^{1-\theta}$: since $D \le 30 N L / M \le 30 L$ and $A \le L$, this ratio is $\ll L^{\theta - 1/2}\sqrt{D_0/D} \le L^{-25/64} \ll 1$ for Stratum~II and $\ll A L^{2\theta - 2} \le L^{2\theta - 1} \le L^{-25/32} \ll 1$ for Stratum~III. Plugging $\sqrt{\frac{D_0 \msS_6^\sharp}{G^2 D^2}} \ll (MN|\vartheta|)^{o(1)} \|\nu\|_2^2 (1 + |\vartheta|A/L)^{1/4} \frac{N^{1-\theta} L^{5-4\theta}}{M^{1-2\theta}}$ into~\eqref{eq:bounded-beta-T6} gives $\frac{N^{1/2-\theta} L^{2-4\theta} M^{2\theta-1}}{A}(1 + |\vartheta|A/L)^{1/4}$ inside the squared bound, and taking square roots yields~\eqref{eq:thm-unbal-beta}. \qed
+
+\subsection{Proof of Theorem~\ref{thm:small-A-weil} (Small-$A$ Selberg-free bound)}
+We apply Proposition~\ref{prop:bilinear-kl} using the general condition~\eqref{eq:prop-bilinear-B-cond}--\eqref{eq:prop-bilinear-B-fac} at $M = N$, $\vartheta = 1$, $L = N^{1/6}$, and $1 \le A \ll N^{1/24}$ (with bounded $\beta$ via Lemma~\ref{lem:bounded-beta}). Fix a dyadic block $(G_0, G_1, G_2, D, D_0)$ and a stratum $\iota \in \{\mathrm{I}, \mathrm{II}, \mathrm{III}\}$, and set
+\[
+  E_\iota \;:=\; (MN)^{\eta/2}\,\mathcal{M}_\iota\,\frac{G_0 G_1 D^2 L_\iota}{D_0}\,\|\nu\|_2^8,
+  \qquad
+  X_{1,\iota}' \;:=\; \frac{\mathcal{M}_\iota^2 (L_\iota / L^4)^2 (RS)^2}{D_0 G_1 M_1 A^8},
+  \qquad
+  X_{1,\iota} \;:=\; \max(1, X_{1,\iota}').
+\]
+By Lemma~\ref{lem:A-energy}(a), $\|\widetilde{\mathcal{A}}\|_{2,\Omega_\iota^*}^2 \ll E_\iota$. We verify~\eqref{eq:prop-bilinear-B-cond} uniformly for all $\xi_1 \in \R$ with $E = E_\iota$ and $X_1 = X_{1,\iota}$:
+\begin{itemize}[leftmargin=1.8em]
+\item If $X_{1,\iota}' \le 1$, then $X_{1,\iota} = 1$, and~\eqref{eq:prop-bilinear-B-cond} holds immediately from~\eqref{eq:DI-Thm5} at $X_1 = 1$ (since $|\mathcal{A}_{\tilde\omega}^{(\xi_1)}(k)| = |\widetilde{\mathcal{A}}_{\tilde\omega}(k)|$).
+\item If $X_{1,\iota}' > 1$, then $X_{1,\iota} = X_{1,\iota}'$, and we sum~\cite[Lemma~2.13]{Pas26} over $\tilde\omega \in \Omega_\iota^*$ for $\mathcal{A}_{\tilde\omega}^{(\xi_1)}(k) = \widetilde{\mathcal{A}}_{\tilde\omega}(k)e(\xi_1 k/M_1)$. Taking absolute values inside the off-diagonal $c$-sum eliminates the phase $e(\xi_1(k-k')/M_1)$ identically (since $|e(\xi_1(k-k')/M_1)| = 1$). Applying Weil's bound $|S(k, k'; c q_{\tilde\omega})| \le \tau(c q_{\tilde\omega})(k, c)^{1/2}(k, q_{\tilde\omega})^{1/2} c^{1/2} q_{\tilde\omega}^{1/2}$ on the support $c \asymp M_1 X_{1,\iota}/(RS)$ gives $\sum_c (k, c)^{1/2} c^{-1/2} q_{\tilde\omega}^{-1/2} \ll (MN)^{o(1)} \sqrt{M_1 X_{1,\iota}} / (RS)$. Expanding $k = d_0|\Delta_1(\mathbf{a})|$ and $k' = d_0|\Delta_1(\mathbf{b})|$ over $\mathbf{a}, \mathbf{b} \in (A, 2A]^4$ and dropping the divisibility conditions on $\mathbf{b}$, we estimate $(k, q_{\tilde\omega})$ verbatim as in~\cite[Proof of Proposition~4.6, (4.9)]{Pas26}: since $(\Delta_1(\mathbf{a}), g_0) = 1$,
+\[
+  \frac{(k, q_{\tilde\omega})}{d_0}
+  \;=\;
+  \bigl(P|\delta\delta'|g_0^2 g_1,\, \Delta_1(\mathbf{a})\bigr)
+  \;\le\;
+  g_1\,(\delta, a_1'\ell_1' - a_2'\ell_2')\,(\delta', a_1\ell_1 - a_2\ell_2)\,(P, \tilde\Delta_1(\mathbf{a})).
+\]
+Fix $\mathbf{a}, \mathbf{b}, d_0, \delta, \delta', \ell_1, \ell_1', \ell_2, \ell_2'$ first: $g_1 g_2 \mid \tilde\Delta_1(\mathbf{a}) \neq 0$ leaves $(MN)^{o(1)}$ pairs $(g_1, g_2)$, summing trivially over $g_0 \sim G_0$ costs $O(G_0)$, and $z\Delta_1(\mathbf{a}) \equiv \Delta_2(\mathbf{a}) \pmod{g_0}$ leaves at most $g_1$ values of $z$ (\cite[Lemma~3.6]{Pas26}). Including the factor $d_0^{1/2} g_1^{1/2}$ from $(k, q_{\tilde\omega})^{1/2}$ costs $(MN)^{o(1)} D_0^{1/2} G_1^{1/2} \cdot G_0 G_1$. Next, summing $(\delta, a_1'\ell_1'-a_2'\ell_2')^{1/2}(\delta', a_1\ell_1-a_2\ell_2)^{1/2}$ over $d_0, \delta, \delta'$ via~\cite[Lemma~2.3]{Pas26} costs $(MN)^{o(1)} D^2/D_0$ (as $a_1\ell_1 \neq a_2\ell_2$ and $a_1'\ell_1' \neq a_2'\ell_2'$). For $(P, \tilde\Delta_1(\mathbf{a}))^{1/2}$, each distinct prime contributes $(\ell_j, a_i)^{1/2}$ (costing $(MN)^{o(1)} L$ via~\cite[Lemma~2.3]{Pas26}), while each repeated prime pair contributes at most $\ell$ (costing $\sum_{\ell \sim L} \ell \ll L^2$), so the sum over all primes costs $(MN)^{o(1)} L^4$ on every stratum $\iota \in \{\mathrm{I}, \mathrm{II}, \mathrm{III}\}$. Finally, $\sum_{\mathbf{a}, \mathbf{b} \sim A} |\nu_{\mathbf{a}}\nu_{\mathbf{b}}| \le A^4 \|\nu\|_2^8$ by Cauchy--Schwarz. Multiplying all factors bounds the total $c$-sum across $\Omega_\iota^*$ by
+\[
+  \ll (MN)^{o(1)} \frac{\sqrt{M_1 X_{1,\iota}}}{RS}\cdot D_0^{1/2} G_1^{1/2} \cdot \frac{G_0 G_1 D^2 L^4}{D_0}\,A^4\,\|\nu\|_2^8
+  \;=\;
+  (MN)^{o(1)}\,\mathcal{M}_\iota\,\frac{G_0 G_1 D^2 L_\iota}{D_0}\,\|\nu\|_2^8
+  \;\ll\; E_\iota
+\]
+by the definition of $X_{1,\iota} = X_{1,\iota}'$, establishing~\eqref{eq:prop-bilinear-B-cond}.
+\end{itemize}
+In both cases ($X_{1,\iota}' \le 1$ and $X_{1,\iota}' > 1$), we have $1/X_{1,\iota} \le 1/X_{1,\iota}'$. Substituting $M_1 X_{1,\mathrm{I}}' = (RS)^2 / (D_0 G_1 A^8)$ and $X_{2,0}^{(\mathrm{I})} = G_0 D^2 L^4 / D_0$ into~\eqref{eq:prop-bilinear-B-fac} on Stratum~I yields
+\[
+  \frac{R S^2 C^2}{M_1 H X_{1,\mathrm{I}} X_{2,0}^{(\mathrm{I})}}
+  \;\le\;
+  \frac{C^2 D_0 G_1 A^8}{R H X_{2,0}^{(\mathrm{I})}}
+  \;\asymp\;
+  \frac{N^2 A^8 D_0^4}{L^8 G_0^6 G_1^3 G_2 D^6}.
+\]
+Multiplying $\widetilde{\mathcal{F}}_{\mathrm{reg}}^{(\mathrm{I})} = L^8 G_0 G_1^{1/2} G_2^{-1/2} D^2 D_0^{-1}$ by this ratio raised to $\theta = 1/4$ (the elementary Selberg bound $\lambda_f \ge 3/16$) gives
+\[
+  L^{8-8\theta}(N^2 A^8)^\theta\,
+  G_0^{1-6\theta}\,G_1^{\frac{1}{2}-3\theta}\,G_2^{-\frac{1}{2}-\theta}\,D^{2-6\theta}\,D_0^{4\theta-1}
+  \Big|_{\theta = 1/4}
+  \;=\;
+  L^6 (N^2 A^8)^{1/4}\,G_0^{-\frac{1}{2}}\,G_1^{-\frac{1}{4}}\,G_2^{-\frac{3}{4}}\,D^{\frac{1}{2}}\,D_0^0
+  \;\ll\;
+  L^{10}\left(\frac{N^2 A^8}{L^{14}}\right)^{\!1/4},
+\]
+since every exponent of $G_0, G_1, G_2, D_0$ is $\le 0$ and $D \le 30 L$ (certified in Lean~4, \texttt{dominancia\_bloco\_weil\_selberg}). On Strata~II and~III, comparing against Stratum~I at the same block multiplies $\widetilde{\mathcal{F}}_{\mathrm{reg}}$ by $\mathcal{M}_\iota^{1/2} (L_\iota/L^4)$ and multiplies $(X_{1,\iota}' X_{2,0}^{(\iota)})^{-1/4}$ by $\mathcal{M}_\iota^{-1/2} (L_\iota/L^4)^{-3/4}$, so $\mathcal{M}_\iota^{1/2}$ cancels identically and leaves $(L_\iota/L^4)^{1/4} \in \{L^{-1/4}, L^{-1/2}\} \ll 1$. Finally, at $L = N^{1/6}$ and $A \ll N^{1/24}$, we have $N^2 A^8 / L^{14} \ll N^2 N^{1/3} / N^{7/3} = 1$, eliminating the exceptional loss completely and proving~\eqref{eq:thm-small-A}. \qed
+
+%==============================================================================
+\section{Proof of the Applications}\label{sec:apps}
+
+\subsection{Proof of Theorem~\ref{thm:twisted-zeta} and Corollary~\ref{cor:twisted-zeta}}
+We follow Pascadi's proof of~\cite[Theorem~5.1]{Pas26} verbatim up to the point where the off-diagonal Kloosterman-fraction sum is bounded. For each reduced pair $n_1 \asymp N_1/d$, $n_2 \asymp N_2/d$ ($N_1, N_2 \le Y$, $d = (n_1, n_2)$) and dyadic numerator $a \sim A \ll T^{-1+2\eps} N_1 N_2 / d^2$, the sequences satisfy $|b_{n_1}|, |b'_{n_2}|, |\nu_a| \ll T^{o(1)}$, so $\|b\|_2 \ll T^{o(1)}\sqrt{N_1/d}$, $\|b'\|_2 \ll T^{o(1)}\sqrt{N_2/d}$, and $\|\nu\|_4 \ll T^{o(1)} A^{1/4}$.
+
+Put $X := \max(N_1, N_2)/d \le Y/d$, extend $b$ and $b'$ by zero to $(X, 2X]$, and apply Theorem~\ref{thm:main-trilinear} with $N = X$, $\vartheta = 1$, and $L = X^{\frac{1-2\theta}{6-8\theta}}$. Notice that since $Y \le T^{\frac{6-8\theta}{11-14\theta}}$, we have for $T$ large:
+\[
+  A \;\ll\; T^{-1+2\eps} X^2 \;\le\; Y^{-\frac{11-14\theta}{6-8\theta} + 2\eps} X^2 \;\le\; X^{2 - \frac{11-14\theta}{6-8\theta} + 2\eps} \;=\; X^{\frac{1-2\theta}{6-8\theta} + 2\eps} \;=\; L\,X^{2\eps}.
+\]
+(Reducing $\sigma$ by $O(\eps)$ or replacing $L$ by $X^{2\eps} L$ ensures $A \le L$ strictly at a cost of $T^{O(\eps)}$.) Inserting~\eqref{eq:thm-main-opt} with $(s, t) = \bigl(\frac{1-2\theta}{12-16\theta},\, \tfrac{1}{2}\bigr)$ into Pascadi's exact accounting~\cite[Proof of Theorem~5.1]{Pas26} gives, for each dyadic block $(d, N_1, N_2, M, A)$,
+\[
+  \frac{T d}{N_1 N_2} \cdot T^{o(1)}\sqrt{A}\,\frac{\sqrt{N_1 N_2}}{d}\cdot X^{1-s} A^{1/2-t}
+  \;\ll\;
+  T^{\frac{1}{2} + \eps + o(1)}\, \frac{X^{1-s}}{d}
+  \;\le\;
+  T^{\frac{1}{2} + \eps + o(1)}\,\frac{Y^{1-s}}{d^{2-s}}.
+\]
+Since $1 - s = \frac{11-14\theta}{12-16\theta}$ (equal to $303/328$ at $\theta = 7/64$, and $11/12$ at $\theta = 0$) and $2 - s > 1$, the sum over $d \ge 1$ converges absolutely. Summing over the $O((\log T)^4)$ dyadic choices and combining with the $O(T^{1/2+o(1)} Y^{1/2})$ terms from~\cite{PR18,Pas26} proves~\eqref{eq:thm-zeta}. (The analytic continuation in $\alpha, \beta$ by the maximum modulus principle and the specialization $\alpha = \beta = 0$ for Corollary~\ref{cor:twisted-zeta} follow verbatim from~\cite[Proof of Theorem~5.1 and Corollary~1.3]{Pas26}.) \qed
+
+\subsection{Proof of Theorem~\ref{thm:convolutions}}
+We follow~\cite[Proof of Theorem~5.2]{Pas26} verbatim. Write $X := M N \asymp x$. If $N \ge X^{1/47}$, then
+\[
+  \frac{X^{164/303}}{N^{467/303}} \;\le\; \min\!\left(\sqrt{X N},\; \frac{X^{4/7}}{N^{6/7}}\right)
+\]
+(the first inequality holds for $N \ge X^{25/1237} \approx X^{0.0202}$, well below $X^{1/47} \approx X^{0.0213}$, while the second holds for every $N \ge 1$ since $\frac{164}{303} < \frac{4}{7}$ and $\frac{467}{303} > \frac{6}{7}$), so the result follows immediately from Fouvry~\cite[Corollaire~1]{Fouvry87} as in~\cite[Proposition~8.1(ii)]{FR22}.
+
+Now suppose $N < X^{1/47}$. In the dispersion sum $W^{\mathrm{Err1}}$ of~\cite[(48)--(49)]{FR22} (recorded in~\cite[Proof of Theorem~5.2]{Pas26}), the trilinear form has common length $N_{\mathrm{sum}} = D^5 N Q$, multiplier $|\vartheta| \ll D |a| N$, frequency $A \le H := Q^2/M = Q^2 N/X$, $\ell^2$-norms $\ll \sqrt{Q}$ for both long sequences, and smooth flat weights $|\nu_h| \ll 1$ (so $\|\nu\|_4 \ll A^{1/4}$). Applying Theorem~\ref{thm:main-trilinear} with $\theta = 7/64$ and $L := X^\eta N^2 H$ (note $A \le H \le L \le N_{\mathrm{sum}}$ automatically from~\eqref{eq:conv-range} and $N < X^{1/47}$, and $|\vartheta| A / L \ll D |a| N H / (X^\eta N^2 H) \le |a|/N$) replaces~\cite[(5.2)]{Pas26} by
+\[
+  \frac{|W^{\mathrm{Err1}}|}{M N^2}
+  \;\ll\;
+  X^{o(1)} N H \left(
+    \frac{\sqrt{|a| N H}}{N Q}
+    + \frac{1}{\sqrt{H L}}
+    + \frac{1}{H^{1/4} L^{3/4}}
+    + \frac{1}{(N Q H)^{1/4}}
+    + \frac{L^{1-2\theta}}{(N Q)^{\frac{1}{4}-\frac{\theta}{2}}\sqrt{H}}\left(1 + \frac{|a|}{N}\right)^{\!1/8}
+  \right).
+\]
+With $L = X^\eta N^2 H$ and $H = Q^2 N/X$:
+\begin{itemize}[leftmargin=1.8em]
+\item $N H / \sqrt{H L} = X^{-\eta/2}$, $N H / (H^{1/4} L^{3/4}) = N^{-1/2} X^{-3\eta/4}$, and $N H / (N Q H)^{1/4} = N^{3/2} Q^{5/4} X^{-3/4} \ll X^{-\eta}$ (since $Q \le X^{164/303} N^{-467/303} \le X^{3/5} N^{-6/5}$).
+\item $N H \cdot \frac{\sqrt{|a| N H}}{N Q} = \frac{\sqrt{|a|}(NQ)^2}{X^{3/2}}$, controlled by the third branch $Q \le X^{3/4-\eps}|a|^{-1/4} N^{-1}$ of~\eqref{eq:conv-range}.
+\item For the spectral term, substituting $L = X^\eta N^2 H$, $H = Q^2 N/X$, and $\theta = 7/64$ gives
+\[
+  X^\eta\, N^{3-4\theta}\, H^{\frac{3}{2}-2\theta}\, (NQ)^{\frac{\theta}{2}-\frac{1}{4}} \left(1 + \frac{|a|}{N}\right)^{\!1/8}
+  \;=\;
+  X^\eta \left(\frac{Q^{303} N^{467}}{X^{164}}\right)^{\!\frac{1}{128}} \left(1 + \frac{|a|}{N}\right)^{\!1/8},
+\]
+since $\tfrac{3}{2} - 2\theta = \tfrac{41}{32} = \tfrac{164}{128}$, $2(\tfrac{3}{2}-2\theta) + (\tfrac{\theta}{2}-\tfrac{1}{4}) = \tfrac{303}{128}$, and $(3-4\theta) + (\tfrac{3}{2}-2\theta) + (\tfrac{\theta}{2}-\tfrac{1}{4}) = \tfrac{467}{128}$. Both branches ($|a| \le N$ and $|a| > N$) have a power saving by the first two bounds in~\eqref{eq:conv-range} for $\eta > 0$ sufficiently small.
+\end{itemize}
+This completes the proof of Theorem~\ref{thm:convolutions}. \qed
+
+\begin{remark}[Transparency and verification]
+The rational exponent identities, the linear-programming dominance over all non-generic blocks $(G_0, G_1, G_2, D, D_0)$, the unbalanced grid check for Theorem~\ref{thm:main-bounded-beta}, and brute-force collision tests for Lemma~\ref{lem:strata-collisions} are independently audited in \texttt{scripts/verify\_double\_ls\_kloosterman.py} and certified in Lean~4 (\texttt{lean/DoubleLargeSieveKloosterman.lean}, zero \texttt{sorry}). This manuscript was developed with AI assistance and has not yet undergone independent peer review.
+\end{remark}
+
+\begin{thebibliography}{99}
+
+\bibitem{BCHB85}
+R.~Balasubramanian, J.~B.~Conrey, and D.~R.~Heath-Brown, \emph{Asymptotic mean square of the product of the Riemann zeta-function and a Dirichlet polynomial}, J.\ Reine Angew.\ Math.\ \textbf{357} (1985), 161--181.
+
+\bibitem{BC18}
+S.~Bettin and V.~Chandee, \emph{Trilinear forms with Kloosterman fractions}, Adv.\ Math.\ \textbf{328} (2018), 1234--1262.
+
+\bibitem{BCR17}
+S.~Bettin, V.~Chandee, and M.~Radziwi\l\l, \emph{The mean square of the product of the Riemann zeta-function with Dirichlet polynomials}, J.\ Reine Angew.\ Math.\ \textbf{729} (2017), 51--79.
+
+\bibitem{DI82}
+J.-M.~Deshouillers and H.~Iwaniec, \emph{Kloosterman sums and Fourier coefficients of cusp forms}, Invent.\ Math.\ \textbf{70} (1982), 219--288.
+
+\bibitem{DRZ26}
+A.~Dong, N.~Robles, and D.~Zeindler, \emph{Bilinear forms with Kloosterman fractions and applications}, arXiv:2601.00292v3 [math.NT] (2026).
+
+\bibitem{DFI97}
+W.~Duke, J.~B.~Friedlander, and H.~Iwaniec, \emph{Bilinear forms with Kloosterman fractions}, Invent.\ Math.\ \textbf{128} (1997), 23--43.
+
+\bibitem{Fouvry87}
+\'E.~Fouvry, \emph{Autour du th\'eor\`eme de Bombieri--Vinogradov. II}, Ann.\ Sci.\ \'Ecole Norm.\ Sup.\ (4) \textbf{20} (1987), 617--640.
+
+\bibitem{FR22}
+\'E.~Fouvry and M.~Radziwi\l\l, \emph{Level of distribution of unbalanced convolutions}, Ann.\ Sci.\ \'Ecole Norm.\ Sup.\ (4) \textbf{55} (2022), 537--568.
+
+\bibitem{KS03}
+H.~H.~Kim and P.~Sarnak, \emph{Refined estimates towards the Ramanujan and Selberg conjectures}, Appendix~2 to H.~H.~Kim, \emph{Functoriality for the exterior square of $\mathrm{GL}_4$ and the symmetric fourth of $\mathrm{GL}_2$}, J.\ Amer.\ Math.\ Soc.\ \textbf{16} (2003), 139--183.
+
+\bibitem{Pas26large}
+A.~Pascadi, \emph{Large sieve inequalities for exceptional Maass forms and applications}, preprint (2026).
+
+\bibitem{Pas26}
+A.~Pascadi, \emph{Sums of Kloosterman fractions and applications}, arXiv:2611.34917v1 [math.NT] (25 Nov 2026).
+
+\bibitem{PR18}
+K.~Pratt and N.~Robles, \emph{Perturbed moments and a longer mollifier for critical zeros of $\zeta$}, Res.\ Number Theory \textbf{4} (2018), Paper No.~9.
+
+\end{thebibliography}
+
+\end{document}
