@@ -1,7 +1,7 @@
 # A Double Spectral Large Sieve for Trilinear Kloosterman Fractions, Unbalanced Convolutions, and the Twisted Second Moment of $\zeta(\frac{1}{2}+it)$ up to $T^{164/303}$
 
 **Author:** Leonardo Arzeno ([ORCID: 0009-0006-0536-4673](https://orcid.org/0009-0006-0536-4673))  
-**Version:** `v1.0.0` (December 22, 2026)  
+**Version:** `v1.1.0` (December 22, 2026)  
 **Preprint:** [`paper/double_large_sieve_kloosterman_zeta.pdf`](paper/double_large_sieve_kloosterman_zeta.pdf) (LaTeX source [`paper/double_large_sieve_kloosterman_zeta.tex`](paper/double_large_sieve_kloosterman_zeta.tex))  
 **MSC 2020:** Primary 11L05; Secondary 11F72, 11M06, 11N37
 
@@ -27,6 +27,11 @@ Self-contained manuscript, independent Python linear-programming/numerical verif
    Equidistribution holds up to
    $$Q \;\le\; x^{-\varepsilon}\min\!\left\{\frac{x^{164/303}}{N^{467/303}},\;\; \frac{x^{164/303}}{|a|^{16/303} N^{451/303}},\;\; \frac{x^{3/4}}{|a|^{1/4} N}\right\},$$
    improving Pascadi's `Corollary 1.4` ($x^{207/389-\varepsilon} N^{-468/389}$) for fixed $a$ whenever $N < x^{1075/39859} \approx x^{0.02697}$ and raising the limiting level of distribution at $N = x^{o(1)}$ to $164/303$.
+
+5. **Nearly Balanced Convolutions in Arithmetic Progressions (`Theorem 1.7`, $N > X^{1/2}$):**
+   For $X = MN$ and $X^{1/2} \le Q \le N X^{-\sigma}$, equidistribution holds whenever
+   $$\max\!\left(1,\, \frac{|a| Q}{N}\right)^{\!16} N^{467} \;\le\; X^{164 - \sigma} Q^{164}$$
+   unconditionally (and $\max(1, |a|Q/N) N^{34} \le X^{12 - \sigma} Q^{12}$ under Selberg's conjecture). Writing $Q = X^\lambda$ and $N = X^\varrho$ for fixed $a$, the unconditional range $467\varrho - 164\lambda < 164$ strictly contains all previous regions of Fouvry–Radziwiłł (`FR18`), Wright (`Wr26`), and Dong–Robles–Zeindler (`DRZ26` Theorem 1.5) throughout $\frac{1}{2} \le \lambda < \varrho$, raising $\varrho$ at $\lambda = \frac{1}{2}$ to $\frac{246}{467} = \frac{1}{2} + \frac{25}{934} \approx 0.52677$ and the limiting modulus exponent to $\frac{164}{303} \approx 0.54125$.
 
 ## Repository Structure
 

@@ -75,6 +75,7 @@ saving $N^{25/328 - o(1)} A^{1/2}$ ($25/328 \approx 0.07622$) for flat weights $
 \]
 unconditionally (surpassing both Pascadi's unconditional $207/389 \approx 0.532134$ and his Selberg-conditional $8/15 \approx 0.533333$; under Selberg's conjecture we reach $\sigma < 6/11 \approx 0.545455$).
 \item \textbf{Unbalanced convolutions in arithmetic progressions (Theorem~\ref{thm:convolutions}):} For $MN \asymp x$ and $(\beta_n)$ satisfying the Siegel--Walfisz condition, $\alpha \star \beta$ is equidistributed in progressions $n \equiv a \pmod{q}$ up to $Q \le x^{164/303 - \eps} N^{-467/303}$ for fixed $a$ (and $|a| \le N$), improving Pascadi's $x^{207/389-\eps} N^{-468/389}$ whenever $N < x^{1075/39859} \approx x^{0.02697}$ and raising the $N = x^{o(1)}$ level of distribution from $207/389$ to $164/303$.
+\item \textbf{Nearly balanced convolutions in arithmetic progressions (Theorem~\ref{thm:nearly-balanced}):} For $X = MN$ and $X^{1/2} \le Q \le N X^{-\sigma}$ ($N > X^{1/2}$), $\alpha \star \beta$ is equidistributed in $mn \equiv a \pmod{q}$ averaged over $q \sim Q$ whenever $\max(1, |a|Q/N)^{16} N^{467} \le X^{164-\sigma} Q^{164}$ unconditionally (and $\max(1, |a|Q/N) N^{34} \le X^{12-\sigma} Q^{12}$ under Selberg's conjecture). Writing $Q = X^\lambda$ and $N = X^\varrho$ for fixed $a$, this gives $467\varrho - 164\lambda < 164$, strictly containing all previous regions~\cite{FR18} ($56\varrho - 23\lambda < 17$), \cite{Wr26} ($34\varrho - \lambda < 17$ and $28\varrho + 5\lambda < 17$), and~\cite[Theorem~1.5]{DRZ26} ($35\varrho - 8\lambda < 14$) throughout $\tfrac{1}{2} \le \lambda < \varrho$, raising $\varrho$ at $\lambda = \tfrac{1}{2}$ from $\tfrac{1}{2}+\tfrac{1}{56} \approx 0.5179$ to $\tfrac{246}{467} = \tfrac{1}{2}+\tfrac{25}{934} \approx 0.5268$ and the limiting modulus exponent from $\tfrac{14}{27} \approx 0.5185$ to $\tfrac{164}{303} \approx 0.5413$.
 \end{enumerate}
 \end{abstract}
 
@@ -118,12 +119,12 @@ In this paper we show that this obstruction is completely overcome by an \emph{u
 Throughout, $\theta \in [\theta_{\max}, 7/64]$ denotes any admissible upper bound for the exceptional spectral parameters $\theta_f = \sqrt{\max(0, \tfrac{1}{4}-\lambda_f)}$ of Maass cusp forms on $\Gamma_0(q)\backslash\mathbb{H}$; unconditionally $\theta = 7/64$ is admissible by Kim and Sarnak~\cite[Appendix~2]{KS03}, and $\theta = 0$ corresponds to Selberg's eigenvalue conjecture.
 
 \begin{theorem}[Balanced trilinear Kloosterman fractions, pure $\ell^2$ in $\alpha, \beta$]\label{thm:main-trilinear}
-Let $N, A \ge 1$ and $\vartheta \in \Z\setminus\{0\}$ with $|\vartheta| A \le N^2$, and let $(\alpha_m)_{m\sim N}$, $(\beta_n)_{n\sim N}$, $(\nu_a)_{a\sim A}$ be complex sequences. For every $L \ge 2$ satisfying $A \le L \le N$ and every $\theta \in [\theta_{\max}, 7/64]$, one has
+Let $M \ge N \ge 1$, $A \ge 1$, and $\vartheta \in \Z\setminus\{0\}$ with $|\vartheta| A \le M N$, and let $(\alpha_m)_{m\sim M}$, $(\beta_n)_{n\sim N}$, $(\nu_a)_{a\sim A}$ be complex sequences. For every $L \ge 2$ satisfying $A \le L \le N^{1/4}$ and every $\theta \in [\theta_{\max}, 7/64]$, one has
 \begin{equation}\label{eq:thm-main-L}
 \begin{split}
   \bigl|\mathcal{K}(\alpha,\beta,\nu;\vartheta)\bigr|
   &\;\ll\;
-  (N|\vartheta|)^{o(1)}\,N A^{3/4}\,\|\alpha\|_2\,\|\beta\|_2\,\|\nu\|_4 \\
+  (M N|\vartheta|)^{o(1)}\,M A^{3/4}\,\|\alpha\|_2\,\|\beta\|_2\,\|\nu\|_4 \\
   &\quad\times
   \left[
     \frac{1}{\sqrt{A L}}
@@ -135,7 +136,7 @@ Let $N, A \ge 1$ and $\vartheta \in \Z\setminus\{0\}$ with $|\vartheta| A \le N^
   \right].
 \end{split}
 \end{equation}
-In particular, when $\vartheta = 1$ and $1 \le A \le N^{\frac{1-2\theta}{6-8\theta}}$, choosing $L = N^{\frac{1-2\theta}{6-8\theta}}$ yields
+In particular, when $M \asymp N$, $\vartheta = 1$, and $1 \le A \le N^{\frac{1-2\theta}{6-8\theta}}$, choosing $L = N^{\frac{1-2\theta}{6-8\theta}}$ yields
 \begin{equation}\label{eq:thm-main-opt}
   \bigl|\mathcal{K}(\alpha,\beta,\nu;1)\bigr|
   \;\ll\;
@@ -266,6 +267,39 @@ then for every $B > 0$,
 
 \begin{remark}
 For fixed $a \neq 0$ (or any $|a| \le N$), the first branch of~\eqref{eq:conv-range} is $Q \le x^{164/303 - \eps} N^{-467/303}$, which strictly improves Pascadi's $Q \le x^{207/389 - \eps} N^{-468/389}$ (\cite[Corollary~1.4]{Pas26}) whenever $N < x^{1075/39859} \approx x^{0.02697}$, pushing the limiting level of distribution at $N = x^{o(1)}$ from $207/389 \approx 0.53213$ to $164/303 \approx 0.54125$. For larger $N$ ($N \ge x^{1075/39859}$), Pascadi's~\cite[Theorem~5.2]{Pas26} remains stronger; taking the maximum of the two ranges combines both improvements.
+\end{remark}
+
+We next treat the complementary regime of nearly balanced convolutions ($N > X^{1/2}$, $X := MN$) initiated by Fouvry and Radziwi\l\l~\cite{FR18} and recently improved by Wright~\cite{Wr26} and Dong--Robles--Zeindler~\cite[Theorem~1.5]{DRZ26}.
+
+\begin{theorem}[Nearly balanced convolutions in arithmetic progressions]\label{thm:nearly-balanced}
+Let $k \in \Z_+$, $\sigma > 0$, $M, N \ge 2$, $X := MN$, and $a \in \Z\setminus\{0\}$. Let $(\alpha_m)_{m\sim M}$ and $(\beta_n)_{n\sim N}$ satisfy $|\alpha_m| \le \tau_k(m)$, $|\beta_n| \le \tau_k(n)$, and suppose $(\beta_n)$ obeys the Siegel--Walfisz condition as in Theorem~\ref{thm:convolutions}. If
+\begin{equation}\label{eq:nearly-bal-range}
+  X^{1/2} \;\le\; Q \;\le\; N X^{-\sigma}
+  \qquad\text{and}\qquad
+  \max\!\left(1,\, \frac{|a| Q}{N}\right)^{\!16} N^{467} \;\le\; X^{164 - \sigma}\, Q^{164},
+\end{equation}
+then for every $B > 0$,
+\begin{equation}\label{eq:nearly-bal-bound}
+  \sum_{\substack{q \sim Q \\ (q, a) = 1}}
+  \left|
+    \mathop{\sum\sum}_{\substack{m\sim M,\; n\sim N \\ mn \equiv a \pmod{q}}} \alpha_m \beta_n
+    \;-\;
+    \frac{1}{\varphi(q)}
+    \mathop{\sum\sum}_{\substack{m\sim M,\; n\sim N \\ (mn, q) = 1}} \alpha_m \beta_n
+  \right|
+  \;\ll_{k,\sigma,B}\; \frac{X}{(\log X)^B}.
+\end{equation}
+Under Selberg's eigenvalue conjecture ($\theta = 0$), the second condition in~\eqref{eq:nearly-bal-range} relaxes to $\max\bigl(1, \frac{|a|Q}{N}\bigr) N^{34} \le X^{12 - \sigma} Q^{12}$.
+\end{theorem}
+
+\begin{remark}
+Write $Q = X^\lambda$ and $N = X^\varrho$ with $a \neq 0$ fixed (so $|a| \le N/Q$ automatically for large $X$). Up to $\sigma$, the unconditional range~\eqref{eq:nearly-bal-range} is
+\[
+  \tfrac{1}{2} \;\le\; \lambda \;<\; \varrho,
+  \qquad
+  467\varrho - 164\lambda \;<\; 164
+\]
+(and $17\varrho - 6\lambda < 6$ under Selberg's conjecture). This strictly contains all previous ranges throughout $\tfrac{1}{2} \le \lambda < \varrho$: Fouvry--Radziwi\l\l~\cite{FR18} ($56\varrho - 23\lambda < 17$), Wright~\cite[Theorem~2.2]{Wr26} ($34\varrho - \lambda < 17$) as well as the sharper short-interval bound of~\cite[\S 4]{Wr26} ($28\varrho + 5\lambda < 17$), and Dong--Robles--Zeindler~\cite[Theorem~1.5]{DRZ26} ($35\varrho - 8\lambda < 14$). In particular, at $\lambda = \tfrac{1}{2}$ it raises the admissible exponent $\varrho$ from $\tfrac{1}{2}+\tfrac{1}{112} \approx 0.5089$~\cite{FR18}, $\tfrac{1}{2}+\tfrac{1}{70} \approx 0.5143$~\cite{DRZ26}, and $\tfrac{1}{2}+\tfrac{1}{56} \approx 0.5179$~\cite[\S 4]{Wr26} to $\tfrac{246}{467} = \tfrac{1}{2} + \tfrac{25}{934} \approx 0.52677$ (and $\tfrac{9}{17} = \tfrac{1}{2} + \tfrac{1}{34} \approx 0.52941$ under Selberg), while pushing the limiting modulus exponent ($\lambda \to \varrho$) from $\tfrac{17}{33} \approx 0.51515$~\cite{FR18,Wr26} and $\tfrac{14}{27} \approx 0.51852$~\cite{DRZ26} to $\tfrac{164}{303} \approx 0.54125$ (and $\tfrac{6}{11} \approx 0.54545$ under Selberg).
 \end{remark}
 
 %==============================================================================
@@ -647,7 +681,7 @@ Apply Proposition~\ref{prop:bilinear-kl} (specifically~\eqref{eq:prop-bilinear-A
 \]
 
 \medskip
-\noindent\textbf{Case 1: Proof of Theorem~\ref{thm:main-trilinear} ($M = N$, pure $\ell^2$ in $\alpha, \beta$, $\|\nu\|_4$).}
+\noindent\textbf{Case 1: Proof of Theorem~\ref{thm:main-trilinear} ($M \ge N$, pure $\ell^2$ in $\alpha, \beta$, $\|\nu\|_4$).}
 On Stratum~I ($\mathcal{M}_{\mathrm{I}} = 1$, $L_{\mathrm{I}} = L^4$), using $\min(\text{Bound~1}, \text{Bound~2})$ from Lemma~\ref{lem:A-energy} (noting $\|\nu\|_2^2 \le A^{1/2}\|\nu\|_4^2$, so $\|\nu\|_2^8 \le A^2 \|\nu\|_4^8$), we obtain
 \[
   \|\widetilde{\mathcal{A}}\|_{2, \Omega_{\mathrm{I}}^*}\,\bigl(|\Omega_{\mathrm{I}}^*| + X_{2,0}^{(\mathrm{I})} W_{*,\mathrm{I}}\bigr)^{1/2}
@@ -658,7 +692,7 @@ Hence Proposition~\ref{prop:bilinear-kl} gives on Stratum~I:
 \begin{equation}\label{eq:S6-stratum-B}
   \msS_{6,\mathrm{I}}^\sharp
   \;\ll_\eps\;
-  (N|\vartheta|)^{O(\eps)}\,A\,\|\nu\|_4^4\,\left(1 + \frac{|\vartheta|A}{L}\right)^{\!1/2}
+  (MN|\vartheta|)^{O(\eps)}\,A\,\|\nu\|_4^4\,\left(1 + \frac{|\vartheta|A}{L}\right)^{\!1/2}
   \frac{G_0^3 G_1^{5/2} D^4 L^8}{D_0^2 G_2^{1/2}}
   \min\!\left(1, \sqrt{\frac{G_1}{G_2}}\right)
   \left(1 + \frac{N^2 D_0^2}{G_0^4 G_1^3 G_2 D^4 L^4}\right)^{\!\theta}.
@@ -748,7 +782,7 @@ We verify exact dominance over the polytope $G_0 G_1 D \le 30 L$, $G_2 \le 30 L$
   \]
   since $\frac{1}{2} - \theta > 0$.
 \end{itemize}
-Summing over the $O((\log N)^5)$ dyadic blocks gives $\frac{G_2 D_0}{G D^2}\msS_6^\sharp \ll (N|\vartheta|)^{o(1)} A \|\nu\|_4^4 (1 + |\vartheta|A/L)^{1/2} (L^{10} + N^{2\theta} L^{10-8\theta})$. Substituting into~\eqref{eq:Pas-Prop38}—noting that if $L > N^{1/4}$ then $L^2/\sqrt{N} > 1$ makes~\eqref{eq:thm-main-L} trivial (by the trivial bound $\sqrt{N^2 A}\|\alpha\|_2\|\beta\|_2\|\nu\|_2$), so we may assume $L \le N^{1/4}$, whence $L^{10} \le N^{2\theta} L^{10-8\theta}$—yields~\eqref{eq:thm-main-L}. For $\vartheta = 1$, balancing $\frac{1}{\sqrt{A L}}$ against $\frac{L^{1-2\theta}}{N^{1/4-\theta/2}\sqrt{A}}$ gives $L^{3/2 - 2\theta} = N^{1/4 - \theta/2}$, i.e.\ $L = N^{\frac{1-2\theta}{6-8\theta}}$, which yields~\eqref{eq:thm-main-opt} and~\eqref{eq:thm-main-KS} (all remaining terms in~\eqref{eq:thm-main-L} are $\le (A L)^{-1/2}$ for $1 \le A \le L$). \qed
+Summing over the $O((\log N)^5)$ dyadic blocks (using $G_0 G_1 D \le 30 N L / M \le 30 L$ and $G_2 \le 30 N L / M \le 30 L$ since $M \ge N$) gives $\frac{G_2 D_0}{G D^2}\msS_6^\sharp \ll (MN|\vartheta|)^{o(1)} A \|\nu\|_4^4 (1 + |\vartheta|A/L)^{1/2} (L^{10} + N^{2\theta} L^{10-8\theta})$. Since $A \le L \le N^{1/4}$, we have both $A^2 \le N^{1/2} \le N$ (so $(M+N)(N+A^2)/(N^2 A L) \ll (M/N)(AL)^{-1}$) and $L^{10} \le N^{2\theta} L^{10-8\theta}$. Substituting into~\eqref{eq:Pas-Prop38} and bounding the outer factor $\sqrt{MN}$ together with the $(M/N)^{1/2}$ from the first term by $M$ (all remaining terms inside~\eqref{eq:Pas-Prop38} are non-increasing in $M \ge N$) yields~\eqref{eq:thm-main-L}. For $M \asymp N$ and $\vartheta = 1$, balancing $\frac{1}{\sqrt{A L}}$ against $\frac{L^{1-2\theta}}{N^{1/4-\theta/2}\sqrt{A}}$ gives $L^{3/2 - 2\theta} = N^{1/4 - \theta/2}$, i.e.\ $L = N^{\frac{1-2\theta}{6-8\theta}} \le N^{1/6} < N^{1/4}$, which yields~\eqref{eq:thm-main-opt} and~\eqref{eq:thm-main-KS} (all remaining terms in~\eqref{eq:thm-main-L} are $\le (A L)^{-1/2}$ for $1 \le A \le L$). \qed
 
 \medskip
 \noindent\textbf{Case 2: Proof of Theorem~\ref{thm:main-bounded-beta} ($M \ge N$, bounded $\beta$, pure $\ell^2$ in $\alpha, \nu$).}
@@ -848,7 +882,7 @@ We follow~\cite[Proof of Theorem~5.2]{Pas26} verbatim. Write $X := M N \asymp x$
 \]
 (the first inequality holds for $N \ge X^{25/1237} \approx X^{0.0202}$, well below $X^{1/47} \approx X^{0.0213}$, while the second holds for every $N \ge 1$ since $\frac{164}{303} < \frac{4}{7}$ and $\frac{467}{303} > \frac{6}{7}$), so the result follows immediately from Fouvry~\cite[Corollaire~1]{Fouvry87} as in~\cite[Proposition~8.1(ii)]{FR22}.
 
-Now suppose $N < X^{1/47}$. In the dispersion sum $W^{\mathrm{Err1}}$ of~\cite[(48)--(49)]{FR22} (recorded in~\cite[Proof of Theorem~5.2]{Pas26}), the trilinear form has common length $N_{\mathrm{sum}} = D^5 N Q$, multiplier $|\vartheta| \ll D |a| N$, frequency $A \le H := Q^2/M = Q^2 N/X$, $\ell^2$-norms $\ll \sqrt{Q}$ for both long sequences, and smooth flat weights $|\nu_h| \ll 1$ (so $\|\nu\|_4 \ll A^{1/4}$). Applying Theorem~\ref{thm:main-trilinear} with $\theta = 7/64$ and $L := X^\eta N^2 H$ (note $A \le H \le L \le N_{\mathrm{sum}}$ automatically from~\eqref{eq:conv-range} and $N < X^{1/47}$, and $|\vartheta| A / L \ll D |a| N H / (X^\eta N^2 H) \le |a|/N$) replaces~\cite[(5.2)]{Pas26} by
+Now suppose $N < X^{1/47}$. In the dispersion sum $W^{\mathrm{Err1}}$ of~\cite[(48)--(49)]{FR22} (recorded in~\cite[Proof of Theorem~5.2]{Pas26}), the trilinear form has common length $N_{\mathrm{sum}} = D^5 N Q$, multiplier $|\vartheta| \ll D |a| N$, frequency $A \le H := Q^2/M = Q^2 N/X$, $\ell^2$-norms $\ll \sqrt{Q}$ for both long sequences, and smooth flat weights $|\nu_h| \ll 1$ (so $\|\nu\|_4 \ll A^{1/4}$). Applying Theorem~\ref{thm:main-trilinear} with $\theta = 7/64$ and $L := X^\eta N^2 H$ (note $A \le H \le L \le N_{\mathrm{sum}}^{1/4}$ automatically from~\eqref{eq:conv-range} and $N < X^{1/47}$, since $\log_X(L/N_{\mathrm{sum}}^{1/4}) \le -\tfrac{16}{303}(1 - \log_X N) + \eta < -\tfrac{736}{14241} + \eta < 0$, and $|\vartheta| A / L \ll D |a| N H / (X^\eta N^2 H) \le |a|/N$) replaces~\cite[(5.2)]{Pas26} by
 \[
   \frac{|W^{\mathrm{Err1}}|}{M N^2}
   \;\ll\;
@@ -874,8 +908,58 @@ since $\tfrac{3}{2} - 2\theta = \tfrac{41}{32} = \tfrac{164}{128}$, $2(\tfrac{3}
 \end{itemize}
 This completes the proof of Theorem~\ref{thm:convolutions}. \qed
 
+\subsection{Proof of Theorem~\ref{thm:nearly-balanced}}
+We follow the dispersion and short-interval localization of Fouvry--Radziwi\l\l~\cite{FR18}, Wright~\cite[\S 4]{Wr26}, and Dong--Robles--Zeindler~\cite[\S 5.3, Proof of Theorem~1.5]{DRZ26} verbatim up to the estimation of the localized Kloosterman-fraction sums in~\cite[(5.19)]{DRZ26}. Write $Q = X^\lambda$, $N = X^\varrho$, and $|a| = X^\alpha$, so $\tfrac{1}{2} \le \lambda < \varrho$ and $\alpha \ge 0$. By~\eqref{eq:nearly-bal-range} (with $\theta = 7/64$, or general $\theta \in [\theta_{\max}, 7/64]$ via $(17 - 22\theta)\varrho - (6 - 8\theta)\lambda < 6 - 8\theta$ and $\tfrac{1}{2}\alpha + (16.5 - 22\theta)\varrho - (5.5 - 8\theta)\lambda < 6 - 8\theta$), we have simultaneously
+\[
+  467\varrho - 164\lambda \;\le\; 164 - \sigma,
+  \qquad
+  16\alpha + 451\varrho - 148\lambda \;\le\; 164 - \sigma.
+\]
+Since $\lambda < \varrho$ and $\varrho \ge \tfrac{1}{2}$, these immediately imply $\varrho < \frac{164}{303} \approx 0.54125$ and $16\alpha < 164 - 303\varrho \le \frac{25}{2}$, whence $\alpha < \frac{25}{32} = 0.78125 < 1$ (in particular $1 \le |a| \le X$, so all terms of~\cite{FR18} other than $\widetilde{W}^{\mathrm{Err1}}(Q)$ are already controlled as recorded in~\cite[\S 5.3]{DRZ26}).
+
+In~\cite[(5.15)--(5.19)]{DRZ26}, with $\eps > 0$ sufficiently small in terms of $\sigma$, $H := X^\eps Q/M = X^\eps Q N / X$, $R := 2 N / Q$, and integers $d, d_1 \le X^\eps$ ($t := d d_1 \le X^{2\eps}$), we have $\widetilde{W}^{\mathrm{Err1}}(Q) \ll X^{2\eps} M Q^{-1} |\mathcal{W}|$ and $|\mathcal{W}| \le X^{4\eps}\tau(|a|)\sum_{1 \le |r| \le R/d} |\mathcal{W}_r|$, where splitting $[N, 2N)$ into at most $21 N / (d |r| Q)$ pairs of short intervals of length $d|r|Q$ and removing the smooth weight $\Psi_r(h, u, v)$ by partial summation reduces each $\mathcal{W}_r$ (at a cost of $X^{O(\eps)}$) to a sum over dyadic ranges $H_0 < |h| \le 2 H_0$ ($H_0 < H$) and at most $21 N / (d|r|Q)$ pairs of trilinear Kloosterman-fraction sums of the form~\eqref{eq:def-K} (or complex conjugates) with:
+\begin{itemize}[leftmargin=1.8em]
+\item variables $m = t v \in [d_1 N, 2 d_1 N) \subset (M', 2M']$ ($M' = \lceil d_1 N \rceil - \tfrac{1}{2} \asymp d_1 N$) and $n = u \in [N/t, 2N/t) \subset (N', 2N']$ ($N' = \lceil N/t \rceil - \tfrac{1}{2} \asymp N/t$), so $N' \le M'$ and $M'/N' \ll d_1 t \le X^{3\eps}$;
+\item $\ell^2$-norms $\|b\|_2 \|b'\|_2 \ll X^{2\eps} |r| Q$ on each short-interval pair, flat numerator weights $|\xi_h| = 1$ ($\|\xi\|_4 \ll H_0^{1/4}$), and multiplier $|\vartheta| = |a r|$.
+\end{itemize}
+Set the amplifier length $L := X^\eta R^2 H = 4 X^{\eta + \eps} N^3 / (Q X)$ with $\eta > 0$ small in terms of $\sigma$. Let us verify all hypotheses of Theorem~\ref{thm:main-trilinear} for every $1 \le |r| \le R$ and $1 \le H_0 \le H$:
+\begin{itemize}[leftmargin=1.8em]
+\item $H_0 \le H \le L$ holds because $R = 2N/Q \ge 2 X^\sigma > 1$;
+\item $L \le (N')^{1/4}$ holds for $\eps, \eta$ small because $\log_X(L / N^{1/4}) = \tfrac{11}{4}\varrho - \lambda - 1 + \eta + \eps < -\frac{16}{467}(1 + \lambda) + \eta + \eps \le -\frac{24}{467} + \eta + \eps < 0$;
+\item $|\vartheta| H_0 \le |a| R H = 2 X^\eps |a| N^2 / X \le M' N'$ holds because $\log_X(|a| R H / N^2) = \alpha - 1 + \eps < -\frac{7}{32} + \eps < 0$.
+\end{itemize}
+Applying Theorem~\ref{thm:main-trilinear} on each short-interval pair, multiplying by the pair count $\ll N / (|r| Q)$, and noting that every term of $H_0$ times the bracket in~\eqref{eq:thm-main-L} is strictly increasing in $H_0 \le H$, we obtain for each $1 \le |r| \le R$,
+\[
+  |\mathcal{W}_r|
+  \;\ll\;
+  X^{O(\eps)}\,N^2 H \left[
+    \frac{1}{\sqrt{H L}}
+    + \frac{1}{(N L)^{1/4}}
+    + \frac{\sqrt{|a r| H}}{N}
+    + \frac{1}{L^{3/4} H^{1/4}}
+    + \frac{1}{(N H)^{1/4}}
+    + \frac{L^{1-2\theta}}{N^{\frac{1}{4}-\frac{\theta}{2}}\sqrt{H}}\left(1 + \frac{|a r| H}{L}\right)^{\!1/8}
+  \right].
+\]
+Summing over $1 \le |r| \le R$ (using $|a r| H / L \le |a| / R$ and multiplying by $R$ on the $r$-independent terms, $R^{3/2}$ on the $|r|^{1/2}$ term, and $R (1 + |a|/R)^{1/8}$ on the spectral term), we require $M Q \cdot (X^{2\eps} M Q^{-1} |\mathcal{W}|) \ll M^2 N^2 X^{-\eps/4}$, i.e., $|\mathcal{W}| \ll N^2 X^{-3\eps}$ (matching~\cite[(5.14)]{DRZ26}). Dividing $|\mathcal{W}|$ by $N^2$ and substituting $L = X^\eta R^2 H$, $R = 2N/Q$, $H = X^\eps Q N / X$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item $R H / \sqrt{H L} = X^{-\eta/2}$ and $R H / (L^{3/4} H^{1/4}) = R^{-1/2} X^{-3\eta/4} \ll X^{-\eta/2}$;
+\item $R H / (N L)^{1/4} \ll N Q^{1/4} X^{-3/4 + \eps}$, whose $\log_X$-exponent is $\varrho + \tfrac{1}{4}\lambda - \tfrac{3}{4} + \eps < \tfrac{5}{4}\cdot\tfrac{164}{303} - \tfrac{3}{4} + \eps = -\frac{89}{1212} + \eps < 0$;
+\item $|a|^{1/2} R^{3/2} H^{3/2} / N \ll |a|^{1/2} N^2 X^{-3/2 + 2\eps}$, whose $\log_X$-exponent is $\tfrac{1}{2}\alpha + 2\varrho - \tfrac{3}{2} + 2\eps < \frac{1}{16}(82 - \frac{303}{2}\varrho) + 2\varrho - \frac{3}{2} + 2\eps \le -\frac{7}{64} + 2\eps < 0$ (since $16\alpha + 303\varrho < 164$ and $\varrho \ge \tfrac{1}{2}$);
+\item $R H / (N H)^{1/4} \ll N^{3/2} Q^{-1/4} X^{-3/4 + \eps}$, whose $\log_X$-exponent is $\tfrac{3}{2}\varrho - \tfrac{1}{4}\lambda - \tfrac{3}{4} + \eps \le \tfrac{3}{2}\cdot\tfrac{164(1+\lambda)}{467} - \tfrac{1}{4}\lambda - \tfrac{3}{4} + \eps < -\frac{89}{1212} + \eps < 0$ (increasing in $\lambda < \tfrac{164}{303}$);
+\item the spectral term is
+\[
+  X^{O(\eps + \eta)}\,R^{3-4\theta}\,H^{\frac{3}{2}-2\theta}\,N^{\frac{\theta}{2}-\frac{1}{4}} \left(1 + \frac{|a|}{R}\right)^{\!1/8}
+  \;=\;
+  X^{O(\eps + \eta)}\,N^{\frac{17}{4}-\frac{11\theta}{2}}\,Q^{2\theta-\frac{3}{2}}\,X^{2\theta-\frac{3}{2}}
+  \left(1 + \frac{|a| Q}{2 N}\right)^{\!1/8}.
+\]
+At $\theta = 7/64$, $\frac{17}{4} - \frac{11\theta}{2} = \frac{467}{128}$ and $\frac{3}{2} - 2\theta = \frac{164}{128}$, so this equals $X^{O(\eps + \eta)}\bigl(\max(1, |a|Q/N)^{16} N^{467} X^{-164} Q^{-164}\bigr)^{1/128} \ll X^{-\sigma/128 + O(\eps + \eta)}$, saving a power of $X$ for $\eps, \eta$ sufficiently small in terms of $\sigma$. At $\theta = 0$, $\frac{17}{4} = \frac{34}{8}$ and $\frac{3}{2} = \frac{12}{8}$, giving $\bigl(\max(1, |a|Q/N) N^{34} X^{-12} Q^{-12}\bigr)^{1/8}$.
+\end{enumerate}
+This replaces~\cite[(5.14)]{DRZ26} and completes the proof of Theorem~\ref{thm:nearly-balanced}. \qed
+
 \begin{remark}[Transparency and verification]
-The rational exponent identities, the linear-programming dominance over all non-generic blocks $(G_0, G_1, G_2, D, D_0)$, the unbalanced grid check for Theorem~\ref{thm:main-bounded-beta}, and brute-force collision tests for Lemma~\ref{lem:strata-collisions} are independently audited in \texttt{scripts/verify\_double\_ls\_kloosterman.py} and certified in Lean~4 (\texttt{lean/DoubleLargeSieveKloosterman.lean}, zero \texttt{sorry}). This manuscript was developed with AI assistance and has not yet undergone independent peer review.
+The rational exponent identities, the linear-programming dominance over all non-generic blocks $(G_0, G_1, G_2, D, D_0)$, the unbalanced grid check for Theorem~\ref{thm:main-bounded-beta}, all secondary inequalities and strict-dominance checks for Theorem~\ref{thm:nearly-balanced}, and brute-force collision tests for Lemma~\ref{lem:strata-collisions} are independently audited in \texttt{scripts/verify\_double\_ls\_kloosterman.py} and certified in Lean~4 (\texttt{lean/DoubleLargeSieveKloosterman.lean}, zero \texttt{sorry}). This manuscript was developed with AI assistance and has not yet undergone independent peer review.
 \end{remark}
 
 \begin{thebibliography}{99}
@@ -901,6 +985,9 @@ W.~Duke, J.~B.~Friedlander, and H.~Iwaniec, \emph{Bilinear forms with Kloosterma
 \bibitem{Fouvry87}
 \'E.~Fouvry, \emph{Autour du th\'eor\`eme de Bombieri--Vinogradov. II}, Ann.\ Sci.\ \'Ecole Norm.\ Sup.\ (4) \textbf{20} (1987), 617--640.
 
+\bibitem{FR18}
+\'E.~Fouvry and M.~Radziwi\l\l, \emph{Another application of Linnik dispersion method}, Chebyshevski\u{\i} Sb.\ \textbf{19} (2018), no.~3, 148--163; arXiv:1812.00562v2 [math.NT].
+
 \bibitem{FR22}
 \'E.~Fouvry and M.~Radziwi\l\l, \emph{Level of distribution of unbalanced convolutions}, Ann.\ Sci.\ \'Ecole Norm.\ Sup.\ (4) \textbf{55} (2022), 537--568.
 
@@ -915,6 +1002,9 @@ A.~Pascadi, \emph{Sums of Kloosterman fractions and applications}, arXiv:2611.34
 
 \bibitem{PR18}
 K.~Pratt and N.~Robles, \emph{Perturbed moments and a longer mollifier for critical zeros of $\zeta$}, Res.\ Number Theory \textbf{4} (2018), Paper No.~9.
+
+\bibitem{Wr26}
+T.~Wright, \emph{Trilinear Kloosterman fractions II: subdyadic intervals and nearly balanced convolutions}, arXiv:2608.27732 [math.NT] (2026).
 
 \end{thebibliography}
 

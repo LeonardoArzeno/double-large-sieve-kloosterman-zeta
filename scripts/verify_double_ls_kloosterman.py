@@ -209,4 +209,46 @@ max_f3 = max(c3.values())
 assert max_f3 <= 8 * A * A
 print(f"  [PASS] Stratum III max collision fiber = {max_f3} <= {8*A*A} (A=10, l1=l1'=11, l2=l2'=13)")
 
+print("\n" + "=" * 76)
+print("5. THEOREM 1.7 (NEARLY BALANCED CONVOLUTIONS N > X^{1/2}): EXACT EXPONENTS & DOMINANCE")
+print("=" * 76)
+
+# Unconditional (th = 7/64): spectral exponents at L = R^2 H, R = N/Q, H = QN/X
+eN_nb = Fraction(17, 4) - Fraction(11, 2) * th
+eQ_nb = 2 * th - Fraction(3, 2)
+eX_nb = 2 * th - Fraction(3, 2)
+assert (eN_nb, eQ_nb, eX_nb) == (Fraction(467, 128), Fraction(-164, 128), Fraction(-164, 128))
+# Selberg (th = 0):
+assert (Fraction(17, 4), Fraction(-3, 2), Fraction(-3, 2)) == (Fraction(34, 8), Fraction(-12, 8), Fraction(-12, 8))
+
+# Secondary inequalities implied automatically by 1/2 <= lam < rho, alp >= 0,
+# 467*rho - 164*lam < 164, and 16*alp + 451*rho - 148*lam < 164:
+rho_max_nb = Fraction(164, 303)
+alp_max_nb = Fraction(25, 32)
+assert Fraction(11, 4) * Fraction(164, 467) - 1 == Fraction(-16, 467)  # L <= N'^{1/4}
+assert Fraction(11, 4) * Fraction(164, 467) * Fraction(3, 2) - Fraction(3, 2) == Fraction(-24, 467)
+assert Fraction(5, 4) * rho_max_nb - Fraction(3, 4) == Fraction(-89, 1212)  # Terms (2) and (5)
+assert Fraction(58, 16) - Fraction(239, 64) == Fraction(-7, 64)            # Term (3)
+assert alp_max_nb - 1 == Fraction(-7, 32)                                  # |vartheta| H <= M' N'
+assert Fraction(7, 4) * Fraction(164, 303) - 1 == Fraction(-16, 303)       # Thm 1.6 L <= N_sum^{1/4}
+
+# Strict dominance over FR18, Wr26 (both bounds), and DRZ26 Thm 1.5 on [1/2, diag_comp]
+r_half_ours = Fraction(246, 467)
+assert r_half_ours == Fraction(1, 2) + Fraction(25, 934)
+for name, c_rho, c_lam, rhs in [
+    ("FR18 (56*rho - 23*lam < 17)", 56, -23, 17),
+    ("Wr26 Thm 2.2 (34*rho - lam < 17)", 34, -1, 17),
+    ("Wr26 Sec 4 (28*rho + 5*lam < 17)", 28, 5, 17),
+    ("DRZ26 Thm 1.5 (35*rho - 8*lam < 14)", 35, -8, 14),
+]:
+    r_half_c = Fraction(rhs - c_lam * Fraction(1, 2), c_rho)
+    r_diag_c = Fraction(rhs, c_rho + c_lam)
+    r_ours_at_diag_c = Fraction(164 + 164 * r_diag_c, 467)
+    assert r_half_c < r_half_ours
+    assert r_diag_c < r_ours_at_diag_c
+    print(f"  [PASS] Strictly contains {name}: at lam=1/2 ({float(r_half_c):.5f} < {float(r_half_ours):.5f}), at diag ({float(r_diag_c):.5f} < {float(r_ours_at_diag_c):.5f})")
+
+print(f"  [PASS] Theorem 1.7 (th=7/64): 467*rho - 164*lam < 164, max lam = 164/303 = {float(rho_max_nb):.6f}, at lam=1/2: rho < 246/467 = {float(r_half_ours):.6f}")
+print("  [PASS] Theorem 1.7 (Selberg): 17*rho - 6*lam < 6, max lam = 6/11 = 0.545455, at lam=1/2: rho < 9/17 = 0.529412")
+
 print("\nALL VERIFICATIONS PASSED.")

@@ -205,8 +205,45 @@ theorem expoentes_principais_certificados :
       (2 * ((3 / 2 : ℚ) - 2 * (7 / 64 : ℚ)) + ((7 / 64 : ℚ) / 2 - 1 / 4)) = 467 / 303 ∧
     (207 / 389 - 164 / 303 : ℚ) / (-467 / 303 + 468 / 389 : ℚ) = 1075 / 39859 ∧
     (164 / 303 : ℚ) - (467 / 303 : ℚ) * (1 / 47 : ℚ) < (1 / 2 : ℚ) + (1 / 2 : ℚ) * (1 / 47 : ℚ) ∧
-    (164 / 303 : ℚ) - (467 / 303 : ℚ) * (1 / 47 : ℚ) < (4 / 7 : ℚ) - (6 / 7 : ℚ) * (1 / 47 : ℚ) := by
+    (164 / 303 : ℚ) - (467 / 303 : ℚ) * (1 / 47 : ℚ) < (4 / 7 : ℚ) - (6 / 7 : ℚ) * (1 / 47 : ℚ) ∧
+    -- Theorem 1.7 (nearly balanced convolutions N > X^{1/2}): θ = 7/64 and Selberg θ = 0
+    (17 / 4 : ℚ) - (11 / 2 : ℚ) * (7 / 64 : ℚ) = 467 / 128 ∧
+    (3 / 2 : ℚ) - 2 * (7 / 64 : ℚ) = 164 / 128 ∧
+    (164 + 164 * (1 / 2 : ℚ)) / 467 = 246 / 467 ∧
+    (246 / 467 : ℚ) = 1 / 2 + 25 / 934 ∧
+    (6 + 6 * (1 / 2 : ℚ)) / 17 = 9 / 17 ∧
+    -- Theorem 1.6 L <= N_sum^{1/4} margin
+    (7 / 4 : ℚ) * (164 / 303 : ℚ) - 1 = -16 / 303 := by
   norm_num
+
+/-- **Theorem 1.7 secondary inequalities** (`L <= N'^{1/4}`, `|vartheta| H <= M' N'`, Terms 2, 3, 5)
+    follow automatically over `ℚ` from `1/2 ≤ λ < ρ`, `α ≥ 0`, `467 ρ - 164 λ < 164`, and
+    `16 α + 451 ρ - 148 λ < 164`. -/
+theorem teorema_1_7_desigualdades_secundarias
+    (lam rho alp : ℚ)
+    (hlam_lo : 1 / 2 ≤ lam) (hlam_lt : lam < rho) (_halp : 0 ≤ alp)
+    (h1 : 467 * rho - 164 * lam < 164)
+    (h2 : 16 * alp + 451 * rho - 148 * lam < 164) :
+    rho < 164 / 303 ∧
+    alp < 25 / 32 ∧
+    (11 / 4 : ℚ) * rho - lam - 1 < -24 / 467 ∧
+    alp - 1 < -7 / 32 ∧
+    rho + (1 / 4 : ℚ) * lam - 3 / 4 < -89 / 1212 ∧
+    (1 / 2 : ℚ) * alp + 2 * rho - 3 / 2 < -7 / 64 ∧
+    (3 / 2 : ℚ) * rho - (1 / 4 : ℚ) * lam - 3 / 4 < -89 / 1212 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> linarith
+
+/-- **Theorem 1.7 strict dominance** over `FR18` (`56ρ - 23λ < 17`), `Wr26 Thm 2.2`
+    (`34ρ - λ < 17`), `Wr26 §4` (`28ρ + 5λ < 17`), and `DRZ26 Thm 1.5` (`35ρ - 8λ < 14`)
+    at EVERY point `1/2 ≤ λ < ρ`. -/
+theorem teorema_1_7_dominancia_estrita
+    (lam rho : ℚ)
+    (hlam_lo : 1 / 2 ≤ lam) (hlam_lt : lam < rho) :
+    (56 * rho - 23 * lam < 17 → 467 * rho - 164 * lam < 164) ∧
+    (34 * rho - lam < 17 → 467 * rho - 164 * lam < 164) ∧
+    (28 * rho + 5 * lam < 17 → 467 * rho - 164 * lam < 164) ∧
+    (35 * rho - 8 * lam < 14 → 467 * rho - 164 * lam < 164) := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> intro h <;> linarith
 
 #print axioms compatibilidade_automatica_z_delta
 #print axioms compatibilidade_dividida_g1_g2
@@ -218,5 +255,7 @@ theorem expoentes_principais_certificados :
 #print axioms dominancia_estrato_III_B1
 #print axioms dominancia_bloco_weil_selberg
 #print axioms expoentes_principais_certificados
+#print axioms teorema_1_7_desigualdades_secundarias
+#print axioms teorema_1_7_dominancia_estrita
 
 end DoubleLargeSieveKloosterman
